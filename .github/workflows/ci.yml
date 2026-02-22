@@ -21,7 +21,9 @@ jobs:
           pip install -r requirements.txt
       - name: Run tests
         run: |
+          export SECRET_KEY=$(openssl rand -hex 32)
           pytest -q
       - name: Build Docker image
         run: |
+          export SECRET_KEY=$(openssl rand -hex 32)
           docker build -t dotnet-codespaces-web .
