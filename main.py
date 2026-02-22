@@ -283,6 +283,10 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
     except (jwt.InvalidTokenError, jwt.DecodeError, Exception): 
         raise HTTPException(status_code=401, detail="Invalid token")
     
+    # Special case: ALFA_MASTER is a virtual admin user for ALFA code access
+    if username == "ALFA_MASTER":
+        return {"id": 0, "username": "ALFA_MASTER", "role": "admin", "is_active": True}
+    
     conn = sqlite3.connect(DB_FILE)
     c = conn.cursor()
     c.execute("SELECT id, username, role, is_active FROM users WHERE username=?", (username,))
