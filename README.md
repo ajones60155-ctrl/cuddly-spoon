@@ -66,6 +66,26 @@ Or with docker-compose:
 docker-compose up --build
 ```
 
+Required environment variables for secure operation
+
+- `SECRET_KEY` — required for JWT and token encryption. Use a 32+ character random secret.
+- `FAIL_ON_WEAK_SECRET` — if set to `1` the app will abort startup when `SECRET_KEY` is missing or too short.
+- `FASTAI_DB` — optional path to SQLite DB file (defaults to `alfa_database.db`).
+
+Run with Docker Compose (recommended):
+
+```bash
+SECRET_KEY="$(openssl rand -hex 32)" docker compose up --build -d
+```
+
+Run tests inside the container:
+
+```bash
+docker compose build --no-cache
+docker compose up -d
+docker exec -i dotnet-codespaces-web-1 pytest -q
+```
+
 Persistence
 
 This project now persists users, sessions, and trade history to `data.db` by default. To set a custom path, set the `FASTAI_DB` environment variable before running.
