@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ALFA Ai Trader — SmartAI Trading Platform</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">⚡ ALFA Ai Trader</h1>
+        <p class="subtitle">SmartAI v2.0 Trading Platform</p>
+      </div>
+      <div class="header-right">
+        <div id="userInfo" class="user-info" style="display:none">
+          <span id="currentUser" class="user-name">User</span>
+          <button id="logoutBtn" class="btn btn-secondary">Sign Out</button>
+        </div>
+        <div id="authSection" class="auth-section">
+          <div class="tabs">
+            <button id="loginTab" class="tab active">Standard Login</button>
+            <button id="alfaTab" class="tab">ALFA Code</button>
+          </div>
+          
+          <div id="loginForm" class="auth-form active">
+            <input id="username" placeholder="Username" />
+            <input id="password" placeholder="Password" type="password" />
+            <button id="loginBtn" class="btn btn-primary">Sign In</button>
+            <button id="signupBtn" class="btn btn-secondary">Create Account</button>
+          </div>
+
+          <div id="alfaForm" class="auth-form">
+            <input id="alfaCode" placeholder="ALFA Master Code" type="password" />
+            <button id="alfaLoginBtn" class="btn btn-primary" style="background:linear-gradient(135deg, #ff6b6b, #ee5a6f)">🔓 ALFA Access</button>
+            <p class="small muted">Instant master access to platform</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Stats Dashboard -->
+      <section class="stats-dashboard">
+        <div class="stat-card">
+          <h3>Balance</h3>
+          <p class="stat-value" id="balance">$1,000.00</p>
+          <p class="stat-label">Account Balance</p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Trades</h3>
+          <p class="stat-value" id="totalTrades">0</p>
+          <p class="stat-label">Completed Trades</p>
+        </div>
+        <div class="stat-card">
+          <h3>Win Rate</h3>
+          <p class="stat-value" id="winRate">—</p>
+          <p class="stat-label">SmartAI Win Rate</p>
+        </div>
+        <div class="stat-card">
+          <h3>Profit</h3>
+          <p class="stat-value" id="totalProfit">$0.00</p>
+          <p class="stat-label">Net Profit/Loss</p>
+        </div>
+      </section>
+
+      <!-- Main Trading Panel (2-column: left=trading, right=sidebar) -->
+      <div class="trade-grid">
+        <!-- Left Column: Trading Controls -->
+        <div class="left-column">
+          <!-- Volatility Automation Buttons -->
+          <section class="panel">
+            <h2>🎯 Volatility Automation</h2>
+            <div class="action-grid">
+              <button class="action-btn action-btn-green" data-action="auto_random_all_vol">
+                Trade All 10 Vol Markets
+              </button>
+              <button class="action-btn action-btn-blue" data-action="trade_1s_indices">
+                🚀 1-Second Indices
+              </button>
+              <button class="action-btn action-btn-purple" data-action="boom_crash_sweep">
+                💥 Boom/Crash Sweep
+              </button>
+              <button class="action-btn action-btn-orange" data-action="ai_burst">
+                🤖 AI Burst (10x)
+              </button>
+              <button class="action-btn action-btn-pink" data-action="random_mixed">
+                🎲 Random Mix
+              </button>
+            </div>
+          </section>
+
+          <!-- Killer Gx Sequence (Fancy Button) -->
+          <section class="panel">
+            <h2>⚔️ Killer Gx Sequence</h2>
+            <button id="killerBtn" class="killer-btn">
+              🔥 ACTIVATE KILLER GX
+            </button>
+            <p id="killerStatus" class="killer-status">—</p>
+          </section>
+
+          <!-- Manual Trading Controls -->
+          <section class="panel">
+            <h2>📊 Manual Trade</h2>
+            <div class="form-group">
+              <label>Market</label>
+              <select id="symbol" class="form-control">
+                <option value="R_10">Volatility 10</option>
+                <option value="R_25">Volatility 25</option>
+                <option value="R_50">Volatility 50</option>
+                <option value="R_75">Volatility 75</option>
+                <option value="R_100" selected>Volatility 100</option>
+                <option value="R_10_1S">Volatility 10 1S</option>
+                <option value="R_25_1S">Volatility 25 1S</option>
+                <option value="R_50_1S">Volatility 50 1S</option>
+                <option value="R_75_1S">Volatility 75 1S</option>
+                <option value="R_100_1S">Volatility 100 1S</option>
+                <option value="BOOM_1000">Boom 1000</option>
+                <option value="BOOM_500">Boom 500</option>
+                <option value="BOOM_300">Boom 300</option>
+                <option value="CRASH_1000">Crash 1000</option>
+                <option value="CRASH_500">Crash 500</option>
+                <option value="CRASH_300">Crash 300</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Stake</label>
+              <input id="tradeAmount" type="number" value="1.0" min="0.1" step="0.1" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Strategy</label>
+              <select id="strategy" class="form-control">
+                <option value="balanced" selected>Balanced (±0%)</option>
+                <option value="aggressive">Aggressive (+5%)</option>
+                <option value="conservative">Conservative (-2%)</option>
+              </select>
+            </div>
+            <button id="manualTradeBtn" class="btn btn-primary" style="width:100%">Execute Manual Trade</button>
+            <div id="tradeResult" class="muted" style="margin-top:8px;"></div>
+          </section>
+
+          <!-- Custom AI Burst -->
+          <section class="panel">
+            <h2>💎 Custom AI Burst</h2>
+            <div class="form-group">
+              <label>Number of Trades</label>
+              <input id="burstCount" type="number" value="10" min="1" max="100" class="form-control" />
+            </div>
+            <button id="customBurstBtn" class="btn btn-primary" style="width:100%">🚀 Execute Burst</button>
+            <div id="burstResult" class="muted" style="margin-top:8px;"></div>
+          </section>
+        </div>
+
+        <!-- Right Column: Sidebar -->
+        <div class="right-column">
+          <!-- API Token Management -->
+          <section class="panel">
+            <h2>🔑 API Tokens</h2>
+            <div class="form-group">
+              <input id="tokenName" placeholder="Token Name" class="form-control" />
+              <button id="createTokenBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Create Token</button>
+            </div>
+            <div class="form-group">
+              <label>Import External Token</label>
+              <input id="importTokenName" placeholder="Friendly name" class="form-control" />
+              <input id="importTokenValue" placeholder="Paste token here" class="form-control" />
+              <select id="importTokenType" class="form-control">
+                <option value="generic">Generic</option>
+                <option value="deriv">Deriv</option>
+              </select>
+              <button id="importTokenBtn" class="btn btn-primary" style="width:100%;margin-top:6px">Import Token</button>
+            </div>
+            <div id="tokensList" class="tokens-list"></div>
+          </section>
+
+          <!-- Admin Panel -->
+          <section class="panel" id="adminPanel" style="display:none">
+            <h2>🛠️ Admin</h2>
+            <div class="form-group">
+              <input id="newUserName" placeholder="username" class="form-control" />
+              <input id="newUserPass" placeholder="password" type="password" class="form-control" />
+              <button id="createUserBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Create User</button>
+            </div>
+            <div id="adminUsersList"></div>
+            <hr/>
+            <div class="form-group">
+              <label>Deriv Balance Endpoint</label>
+              <input id="derivEndpoint" placeholder="https://api.deriv.com/...'" class="form-control" />
+              <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+                <input type="checkbox" id="enableLiveDeriv" />
+                <label for="enableLiveDeriv">Enable Live Deriv Trading (ADMIN)</label>
+              </div>
+              <button id="saveDerivEndpointBtn" class="btn btn-primary" style="width:100%;margin-top:6px">Save Endpoint</button>
+              <button id="testDerivEndpointBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Test Endpoint</button>
+              <div id="derivTestResult" class="muted" style="margin-top:6px"></div>
+            </div>
+            <div class="form-group" style="margin-top:8px">
+              <button id="viewAuditBtn" class="btn btn-secondary" style="width:100%">View Live Trade Audit</button>
+              <div id="auditLogs" style="margin-top:8px;max-height:200px;overflow:auto;font-size:12px"></div>
+            </div>
+          </section>
+
+          <!-- Trading History (Live Table) -->
+          <section class="panel">
+            <h2>📈 Recent Trades</h2>
+            <div id="tradeHistory" class="trade-history-table">
+              <p class="muted">No trades yet. Start trading to see history!</p>
+            </div>
+          </section>
+
+          <!-- Theme Customization -->
+          <section class="panel">
+            <h2>🎨 Theme Customization</h2>
+            <div class="form-group">
+              <label>Primary Color</label>
+              <input id="primaryColor" type="color" value="#00d1b2" class="color-picker" />
+            </div>
+            <div class="form-group">
+              <label>Background</label>
+              <input id="bgColor" type="color" value="#0f1724" class="color-picker" />
+            </div>
+            <button id="applyThemeBtn" class="btn btn-secondary" style="width:100%">Apply Theme</button>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ============================================================================
+    // API Helper with Token Management
+    // ============================================================================
+    async function API(path, opts={}) {
+      opts = Object.assign({method:'GET', headers:{}}, opts);
+      if(token) opts.headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(path, opts);
+      if(res.status === 401) {
+        token = null; 
+        localStorage.removeItem('alfa_token');
+        alert('Session expired — please sign in again');
+        location.reload();
+        throw new Error('Unauthorized');
+      }
+      const data = await res.json();
+      if(!res.ok) throw data;
+      return data;
+    }
+
+    // ============================================================================
+    // Global State
+    // ============================================================================
+    let token = localStorage.getItem('alfa_token') || null;
+    let currentUser = null;
+
+    // ============================================================================
+    // DOM Elements
+    // ============================================================================
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    const alfaCodeInput = document.getElementById('alfaCode');
+    const alfaLoginBtn = document.getElementById('alfaLoginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userInfo = document.getElementById('userInfo');
+    const authSection = document.getElementById('authSection');
+    const loginTab = document.getElementById('loginTab');
+    const alfaTab = document.getElementById('alfaTab');
+    const loginForm = document.getElementById('loginForm');
+    const alfaForm = document.getElementById('alfaForm');
+
+    // ============================================================================
+    // Tab Switching
+    // ============================================================================
+    loginTab.addEventListener('click', () => {
+      loginTab.classList.add('active');
+      alfaTab.classList.remove('active');
+      loginForm.classList.add('active');
+      alfaForm.classList.remove('active');
+    });
+
+    alfaTab.addEventListener('click', () => {
+      alfaTab.classList.add('active');
+      loginTab.classList.remove('active');
+      alfaForm.classList.add('active');
+      loginForm.classList.remove('active');
+    });
+
+    // ============================================================================
+    // Authentication
+    // ============================================================================
+    async function authenticate(user) {
+      currentUser = user;
+      token = localStorage.getItem('alfa_token');
+      userInfo.style.display = 'flex';
+      authSection.style.display = 'none';
+      document.getElementById('currentUser').textContent = user.username;
+      await refreshDashboard();
+    }
+
+    function signOut() {
+      token = null;
+      currentUser = null;
+      localStorage.removeItem('alfa_token');
+      userInfo.style.display = 'none';
+      authSection.style.display = 'block';
+      usernameInput.value = '';
+      passwordInput.value = '';
+      alfaCodeInput.value = '';
+      document.getElementById('balance').textContent = '$0.00';
+      document.getElementById('totalTrades').textContent = '0';
+      document.getElementById('winRate').textContent = '—';
+      document.getElementById('totalProfit').textContent = '$0.00';
+    }
+
+    loginBtn.addEventListener('click', async () => {
+      const u = usernameInput.value.trim();
+      const p = passwordInput.value;
+      if(!u || !p) { alert('Enter username and password'); return; }
+      try {
+        const res = await fetch('/token', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: `username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`
+        });
+        const data = await res.json();
+        if(res.ok) {
+          token = data.access_token;
+          localStorage.setItem('alfa_token', token);
+          const meRes = await API('/users/me');
+          authenticate(meRes);
+          alert('Signed in as ' + u);
+        } else {
+          alert('Invalid credentials');
+        }
+      } catch(e) { alert('Login failed: ' + e.message); }
+    });
+
+    signupBtn.addEventListener('click', async () => {
+      const u = usernameInput.value.trim();
+      const p = passwordInput.value;
+      if(!u || !p) { alert('Enter username and password'); return; }
+      try {
+        const res = await fetch('/token', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: `username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`
+        });
+        if(res.status === 400) {
+          // Try signup first via direct trade API with new user
+          alert('User already exists or signup failed');
+        } else {
+          const data = await res.json();
+          if(res.ok) {
+            token = data.access_token;
+            localStorage.setItem('alfa_token', token);
+            const meRes = await API('/users/me');
+            authenticate(meRes);
+            alert('Account created and signed in!');
+          }
+        }
+      } catch(e) { alert('Signup failed: ' + e.message); }
+    });
+
+    alfaLoginBtn.addEventListener('click', async () => {
+      const code = alfaCodeInput.value.trim();
+      if(!code) { alert('Enter ALFA code'); return; }
+      try {
+        const res = await fetch('/token/alfa', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({code})
+        });
+        const data = await res.json();
+        if(res.ok) {
+          token = data.access_token;
+          localStorage.setItem('alfa_token', token);
+          authenticate({username: 'ALFA_MASTER', role: 'admin'});
+          alert('🔓 ALFA MASTER ACCESS GRANTED');
+        } else {
+          alert('Invalid ALFA code');
+        }
+      } catch(e) { alert('ALFA login failed: ' + e.message); }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      signOut();
+      alert('Signed out');
+    });
+
+    // ============================================================================
+    // Dashboard Updates
+    // ============================================================================
+    async function refreshDashboard() {
+      if(!token) return;
+      try {
+        const stats = await API('/api/trades/stats');
+        document.getElementById('totalTrades').textContent = stats.total_trades;
+        document.getElementById('winRate').textContent = stats.win_rate.toFixed(2) + '%';
+        document.getElementById('totalProfit').textContent = '$' + stats.total_profit.toFixed(2);
+        try {
+          const bal = await API('/api/balance');
+          document.getElementById('balance').textContent = '$' + parseFloat(bal.balance).toFixed(2);
+        } catch(e) {
+          document.getElementById('balance').textContent = '$0.00';
+        }
+        await refreshHistory();
+      } catch(e) { console.error('Dashboard refresh failed:', e); }
+    }
+
+    async function refreshHistory() {
+      if(!token) return;
+      try {
+        const res = await API('/api/trades/history?limit=10');
+        const historyEl = document.getElementById('tradeHistory');
+        if(res.trades.length === 0) {
+          historyEl.innerHTML = '<p class="muted">No trades yet. Start trading!</p>';
+          return;
+        }
+        let html = '<table class="history-table"><tr><th>Time</th><th>Market</th><th>Stake</th><th>Result</th><th>Profit</th></tr>';
+        res.trades.slice(0, 10).forEach(t => {
+          const time = new Date(t.created_at).toLocaleTimeString();
+          const resultClass = t.win ? 'win' : 'loss';
+          const resultText = t.win ? '✅ WIN' : '❌ LOSS';
+          html += `<tr class="${resultClass}"><td>${time}</td><td>${t.symbol}</td><td>$${t.amount.toFixed(2)}</td><td>${resultText}</td><td>$${t.profit.toFixed(2)}</td></tr>`;
+        });
+        html += '</table>';
+        historyEl.innerHTML = html;
+      } catch(e) { console.error('History refresh failed:', e); }
+    }
+
+    // ============================================================================
+    // API Token Management
+    // ============================================================================
+    document.getElementById('createTokenBtn').addEventListener('click', async () => {
+      if(!token) { alert('Sign in first'); return; }
+      const name = document.getElementById('tokenName').value.trim();
+      if(!name) { alert('Enter token name'); return; }
+      try {
+        const res = await API(`/api/tokens/create?name=${encodeURIComponent(name)}`, {method: 'POST'});
+        alert('Token created: ' + res.token.substring(0, 20) + '...');
+        document.getElementById('tokenName').value = '';
+        await refreshTokens();
+      } catch(e) { alert('Failed to create token: ' + e.message); }
+    });
+
+    async function refreshTokens() {
+      if(!token) return;
+      try {
+        const res = await API('/api/tokens/list');
+        const tokensList = document.getElementById('tokensList');
+        if(res.tokens.length === 0) {
+          tokensList.innerHTML = '<p class="muted">No API tokens yet</p>';
+          return;
+        }
+        let html = '';
+        res.tokens.forEach((t, i) => {
+          html += `<div class="token-item"><strong>${t.name}</strong> <small>(${t.type})</small><br/><small>${t.created_at}</small>
+            <button class="btn btn-sm btn-secondary" onclick="deleteToken(${t.id})">🗑️</button>
+            <button class="btn btn-sm btn-primary" onclick="rotateTokenPrompt(${t.id})">🔁 Rotate</button></div>`;
+        });
+        tokensList.innerHTML = html;
+      } catch(e) { console.error('Token list failed:', e); }
+    }
+    
+    window.rotateTokenPrompt = async function(id) {
+      const newTok = prompt('Paste new token to rotate, or leave empty to auto-generate:');
+      try {
+        const body = newTok ? {token: newTok} : {};
+        const res = await API('/api/tokens/rotate/' + id, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)});
+        alert('Rotated. New token (copy now): ' + res.token);
+        await refreshTokens();
+      } catch(e) { alert('Rotate failed: ' + (e.message || e)); }
+    }
+
+    document.getElementById('importTokenBtn').addEventListener('click', async () => {
+      if(!token) { alert('Sign in first'); return; }
+      const name = document.getElementById('importTokenName').value.trim();
+      const tok = document.getElementById('importTokenValue').value.trim();
+      const type = document.getElementById('importTokenType').value;
+      if(!name || !tok) { alert('Enter name and token'); return; }
+      try {
+        const res = await API('/api/tokens/import', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({name, token: tok, type})
+        });
+        alert('Imported token: ' + name);
+        document.getElementById('importTokenName').value = '';
+        document.getElementById('importTokenValue').value = '';
+        await refreshTokens();
+      } catch(e) { alert('Import failed: ' + (e.message || e)); }
+    });
+
+    async function deleteToken(id) {
+      if(!confirm('Delete this token?')) return;
+      try {
+        await API(`/api/tokens/${id}`, {method: 'DELETE'});
+        await refreshTokens();
+      } catch(e) { alert('Failed to delete token'); }
+    }
+
+    // ============================================================================
+    // Automation Action Buttons
+    // ============================================================================
+    document.querySelectorAll('.action-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if(!token) { alert('Sign in first'); return; }
+        const action = btn.dataset.action;
+        try {
+          const res = await API('/api/bulk-trade', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action})
+          });
+          alert(`✅ ${res.total_trades} trades executed\n💰 Wins: ${res.wins}\n📉 Losses: ${res.losses}\n💵 Profit: $${res.total_profit.toFixed(2)}`);
+          await refreshDashboard();
+        } catch(e) { alert('Trade failed: ' + e.message); }
+      });
+    });
+
+    // ============================================================================
+    // Killer Gx Sequence
+    // ============================================================================
+    document.getElementById('killerBtn').addEventListener('click', async () => {
+      if(!token) { alert('Sign in first'); return; }
+      const killerBtn = document.getElementById('killerBtn');
+      const killerStatus = document.getElementById('killerStatus');
+      
+      killerBtn.disabled = true;
+      killerBtn.classList.add('active');
+      killerStatus.textContent = '🔄 KILLER GX SEQUENCE ACTIVATED...';
+
+      try {
+        // Execute 50 rapid trades
+        const res = await API('/api/custom-ai-burst', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({count: 50, symbol: 'R_100_1S', amount: 1.0, strategy: 'aggressive'})
+        });
+        
+        killerStatus.textContent = `⚔️ SEQUENCE COMPLETE: ${res.wins} WINS / ${res.losses} LOSSES - PROFIT: $${res.total_profit}`;
+        await refreshDashboard();
+      } catch(e) {
+        killerStatus.textContent = '❌ Sequence Failed: ' + e.message;
+      } finally {
+        killerBtn.disabled = false;
+        killerBtn.classList.remove('active');
+      }
+    });
+
+    // ============================================================================
+    // Manual Trade
+    // ============================================================================
+    document.getElementById('manualTradeBtn').addEventListener('click', async () => {
+      if(!token) { alert('Sign in first'); return; }
+      const symbol = document.getElementById('symbol').value;
+      const amount = parseFloat(document.getElementById('tradeAmount').value);
+      const strategy = document.getElementById('strategy').value;
+      
+      try {
+        const res = await API('/api/trade', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({symbol, amount, contract_type: 'CALL', strategy})
+        });
+        
+        const result = res.win ? '✅ WIN' : '❌ LOSS';
+        document.getElementById('tradeResult').textContent = `${result} | Profit: $${res.profit.toFixed(2)} | Win Rate: ${res.win_rate.toFixed(2)}%`;
+        await refreshDashboard();
+      } catch(e) { alert('Trade failed: ' + e.message); }
+    });
+
+    // ============================================================================
+    // Custom AI Burst
+    // ============================================================================
+    document.getElementById('customBurstBtn').addEventListener('click', async () => {
+      if(!token) { alert('Sign in first'); return; }
+      const count = parseInt(document.getElementById('burstCount').value);
+      
+      try {
+        const res = await API('/api/custom-ai-burst', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({count, strategy: 'balanced', symbol: 'R_100', amount: 1.0})
+        });
+        
+        document.getElementById('burstResult').textContent = `${res.total_trades} trades | Wins: ${res.wins} | Profit: $${res.total_profit.toFixed(2)} | Win Rate: ${res.win_rate.toFixed(2)}%`;
+        await refreshDashboard();
+      } catch(e) { alert('Burst failed: ' + e.message); }
+    });
+
+    // ============================================================================
+    // Theme Customization
+    // ============================================================================
+    document.getElementById('applyThemeBtn').addEventListener('click', () => {
+      const primaryColor = document.getElementById('primaryColor').value;
+      const bgColor = document.getElementById('bgColor').value;
+      
+      document.documentElement.style.setProperty('--accent', primaryColor);
+      document.documentElement.style.setProperty('--bg', bgColor);
+      alert('Theme applied!');
+    });
+
+    // ============================================================================
+    // Initialize
+    // ============================================================================
+    async function init() {
+      if(token) {
+        try {
+          const meRes = await API('/users/me');
+          authenticate(meRes);
+          // show admin panel if admin
+          if(meRes.role && meRes.role === 'admin') {
+            document.getElementById('adminPanel').style.display = 'block';
+            await refreshAdminUsers();
+            await loadAdminSettings();
+          }
+        } catch(e) {
+          signOut();
+        }
+      }
+    }
+
+    async function loadAdminSettings() {
+      try {
+        const cfg = await API('/api/config');
+        if(cfg && cfg.theme) {
+          const settings = cfg.theme || {};
+          if(settings.deriv_balance_endpoint) document.getElementById('derivEndpoint').value = settings.deriv_balance_endpoint;
+          const live = settings.enable_live_deriv_trading || 'false';
+          document.getElementById('enableLiveDeriv').checked = String(live).toLowerCase() === 'true';
+        }
+      } catch(e) { console.error('Failed to load admin settings', e); }
+    }
+
+    // Admin helpers
+    document.getElementById('createUserBtn').addEventListener('click', async () => {
+      if(!token) { alert('Sign in first'); return; }
+      const username = document.getElementById('newUserName').value.trim();
+      const password = document.getElementById('newUserPass').value;
+      if(!username || !password) { alert('Enter username and password'); return; }
+      try {
+        const res = await API('/admin/create-user', {
+          method: 'POST', headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({username, password})
+        });
+        alert('User created: ' + res.username);
+        document.getElementById('newUserName').value = '';
+        document.getElementById('newUserPass').value = '';
+        await refreshAdminUsers();
+      } catch(e) { alert('Create user failed: ' + (e.message || e)); }
+    });
+
+    async function refreshAdminUsers() {
+      if(!token) return;
+      try {
+        const res = await API('/admin/users');
+        const el = document.getElementById('adminUsersList');
+        if(!res.users || res.users.length === 0) { el.innerHTML = '<p class="muted">No users</p>'; return; }
+        let html = '<ul class="admin-users">';
+        res.users.forEach(u => {
+          html += `<li>${u.username} (${u.role}) - <button class="btn btn-sm" onclick="toggleUser(${u.id})">Toggle Active</button></li>`;
+        });
+        html += '</ul>';
+        el.innerHTML = html;
+      } catch(e) { console.error('Admin users failed:', e); }
+    }
+
+    window.toggleUser = async function(id) {
+      if(!confirm('Toggle user active status?')) return;
+      try {
+        await API('/admin/toggle-user/' + id, {method: 'POST'});
+        await refreshAdminUsers();
+      } catch(e) { alert('Toggle failed: ' + (e.message || e)); }
+    }
+
+    // Deriv endpoint settings
+    document.getElementById('saveDerivEndpointBtn').addEventListener('click', async () => {
+      const endpoint = document.getElementById('derivEndpoint').value.trim();
+      if(!endpoint) { alert('Enter endpoint URL'); return; }
+      try {
+        const enableLive = document.getElementById('enableLiveDeriv').checked;
+        await API('/admin/settings', {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({deriv_balance_endpoint: endpoint, enable_live_deriv_trading: enableLive})});
+        alert('Saved');
+      } catch(e) { alert('Save failed: ' + (e.message || e)); }
+    });
+
+    document.getElementById('testDerivEndpointBtn').addEventListener('click', async () => {
+      const endpoint = document.getElementById('derivEndpoint').value.trim();
+      if(!endpoint) { alert('Enter endpoint URL'); return; }
+      const resultEl = document.getElementById('derivTestResult');
+      resultEl.textContent = 'Testing...';
+      try {
+        // Call backend /api/balance which will use configured endpoint
+        const token = localStorage.getItem('alfa_token');
+        if(!token) { alert('Sign in first'); resultEl.textContent = ''; return; }
+        const res = await API('/api/balance');
+        resultEl.textContent = 'Result: ' + JSON.stringify(res);
+      } catch(e) {
+        resultEl.textContent = 'Test failed: ' + (e.message || e);
+      }
+    });
+
+    document.getElementById('viewAuditBtn').addEventListener('click', async () => {
+      const el = document.getElementById('auditLogs');
+      el.textContent = 'Loading...';
+      try {
+        const res = await API('/admin/audit/trades');
+        if(!res.audits || res.audits.length === 0) { el.textContent = 'No audit logs'; return; }
+        let html = '<ul style="list-style:none;padding:0;margin:0">';
+        res.audits.forEach(a => {
+          html += `<li style="border-bottom:1px solid #222;padding:6px"><strong>${a.created_at}</strong><br/>User:${a.user_id} Endpoint:${a.endpoint}<br/>Payload:${JSON.stringify(a.payload)}<br/>Result:${JSON.stringify(a.result)}</li>`;
+        });
+        html += '</ul>';
+        el.innerHTML = html;
+      } catch(e) { el.textContent = 'Failed to load audit logs: ' + (e.message || e); }
+    });
+
+    // Refresh dashboard every 10 seconds
+    setInterval(() => {
+      if(token) refreshDashboard();
+    }, 10000);
+
+    init();
+  </script>
+</body>
+</html>
