@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ALFA Admin — Settings & Control</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">⚡ ALFA Admin Control</h1>
+        <p class="subtitle">System Administration</p>
+      </div>
+      <div class="header-right">
+        <div id="adminInfo" class="user-info" style="display:none">
+          <span id="currentAdmin" class="user-name">Admin</span>
+          <button id="adminLogoutBtn" class="btn btn-secondary">Sign Out</button>
+        </div>
+        <div id="adminAuthSection" class="auth-section" style="display:none">
+          <div class="form-group">
+            <input id="adminUsername" placeholder="Admin Username" />
+            <input id="adminPassword" placeholder="Password" type="password" />
+            <button id="adminLoginBtn" class="btn btn-primary">Admin Sign In</button>
+          </div>
+          <p class="small muted">Admin access only</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin Main Content -->
+    <main class="main" style="display:none">
+      <section class="panel">
+        <h2>🛠️ System Settings</h2>
+        
+        <div class="form-group">
+          <label>Trading Mode</label>
+          <select id="tradingMode" class="form-control">
+            <option value="simulation">Simulation (Demo Mode)</option>
+            <option value="real">Real Trading (Live)</option>
+          </select>
+          <p class="small muted">Simulation: trades are simulated. Real: live Deriv integration (when enabled).</p>
+        </div>
+
+        <div class="form-group">
+          <label>Deriv Balance Endpoint</label>
+          <input id="derivEndpoint" placeholder="https://api.deriv.com/..." class="form-control" />
+        </div>
+
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="enableLiveDeriv" />
+          <label for="enableLiveDeriv">Enable Live Deriv Trading</label>
+        </div>
+
+        <button id="saveSettingsBtn" class="btn btn-primary" style="width:100%;margin-top:12px">Save Settings</button>
+        <button id="testDerivEndpointBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Test Deriv Endpoint</button>
+        <div id="settingsResult" class="muted" style="margin-top:8px"></div>
+      </section>
+
+      <section class="panel">
+        <h2>👥 User Management</h2>
+        <div class="form-group">
+          <input id="newUserName" placeholder="username" class="form-control" />
+          <input id="newUserPass" placeholder="password" type="password" class="form-control" />
+          <button id="createUserBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Create User</button>
+        </div>
+        <div id="adminUsersList"></div>
+      </section>
+
+      <section class="panel">
+        <h2>📋 Live Trade Audit</h2>
+        <button id="viewAuditBtn" class="btn btn-secondary" style="width:100%">View Live Trade Audit Logs</button>
+        <div id="auditLogs" style="margin-top:8px;max-height:300px;overflow:auto;font-size:12px"></div>
+      </section>
+
+      <section class="panel">
+        <h2>🔐 Secret Status</h2>
+        <div id="secretStatus" class="muted"></div>
+      </section>
+    </main>
+
+    <!-- Show this when not authenticated -->
+    <div id="adminLoginContainer" style="display:none; text-align:center; padding:40px">
+      <h2>Admin Access</h2>
+      <p>Enter admin credentials to access system settings and user management.</p>
+      <div style="max-width:300px; margin:20px auto">
+        <input id="adminUsername2" placeholder="Admin Username" class="form-control" style="margin-bottom:10px" />
+        <input id="adminPassword2" placeholder="Password" type="password" class="form-control" style="margin-bottom:10px" />
+        <button id="adminLoginBtn2" class="btn btn-primary" style="width:100%">Sign In as Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '';
+    let adminToken = localStorage.getItem('alfa_admin_token') || null;
+
+    async function adminAPI(path, opts={}) {
+      opts = Object.assign({method:'GET', headers:{}}, opts);
+      if(adminToken) opts.headers['Authorization'] = 'Bearer ' + adminToken;
+      const res = await fetch(path, opts);
+      if(res.status === 401) {
+        adminToken = null;
+        localStorage.removeItem('alfa_admin_token');
+        location.reload();
+        throw new Error('Unauthorized');
+      }
+      const data = await res.json();
+      if(!res.ok) throw data;
+      return data;
+    }
+
+    async function adminLogin() {
+      const un = document.getElementById('adminUsername2').value || document.getElementById('adminUsername').value;
+      const pw = document.getElementById('adminPassword2').value || document.getElementById('adminPassword').value;
+      if(!un || !pw) { alert('Enter username and password'); return; }
+      try {
+        const res = await fetch('/token', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: `username=${encodeURIComponent(un)}&password=${encodeURIComponent(pw)}`
+        });
+        const data = await res.json();
+        if(res.ok && data.access_token) {
+          adminToken = data.access_token;
+          localStorage.setItem('alfa_admin_token', adminToken);
+          // verify it's admin
+          const me = await adminAPI('/users/me');
+          if(me.role !== 'admin') {
+            alert('User is not admin');
+            adminToken = null;
+            localStorage.removeItem('alfa_admin_token');
+            return;
+          }
+          initAdmin();
+        } else {
+          alert('Invalid credentials');
+        }
+      } catch(e) { alert('Login failed: ' + e.message); }
+    }
+
+    async function initAdmin() {
+      document.getElementById('adminLoginContainer').style.display = 'none';
+      document.querySelector('main').style.display = 'block';
+      document.getElementById('adminInfo').style.display = 'flex';
+      const me = await adminAPI('/users/me');
+      document.getElementById('currentAdmin').textContent = me.username;
+      await loadSettings();
+      await refreshAdminUsers();
+    }
+
+    async function loadSettings() {
+      try {
+        const cfg = await adminAPI('/api/config');
+        const set = cfg.theme || {};
+        document.getElementById('tradingMode').value = set.trading_mode || 'simulation';
+        document.getElementById('derivEndpoint').value = set.deriv_balance_endpoint || '';
+        document.getElementById('enableLiveDeriv').checked = (set.enable_live_deriv_trading || 'false').toLowerCase() === 'true';
+      } catch(e) { console.error('Failed to load settings', e); }
+    }
+
+    async function saveSettings() {
+      const data = {
+        trading_mode: document.getElementById('tradingMode').value,
+        deriv_balance_endpoint: document.getElementById('derivEndpoint').value,
+        enable_live_deriv_trading: document.getElementById('enableLiveDeriv').checked ? 'true' : 'false'
+      };
+      try {
+        await adminAPI('/admin/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+        document.getElementById('settingsResult').textContent = '✅ Settings saved';
+      } catch(e) { document.getElementById('settingsResult').textContent = '❌ Error: ' + (e.message || e); }
+    }
+
+    async function testDerivEndpoint() {
+      const el = document.getElementById('settingsResult');
+      el.textContent = 'Testing...';
+      try {
+        const res = await adminAPI('/api/balance');
+        el.textContent = '✅ Endpoint responsive: ' + JSON.stringify(res);
+      } catch(e) {
+        el.textContent = '❌ Test failed: ' + (e.message || e);
+      }
+    }
+
+    async function refreshAdminUsers() {
+      try {
+        const res = await adminAPI('/admin/users');
+        const el = document.getElementById('adminUsersList');
+        if(!res.users || res.users.length === 0) { el.innerHTML = '<p class="muted">No users</p>'; return; }
+        let html = '<ul>';
+        res.users.forEach(u => {
+          html += `<li>${u.username} (${u.role}) - <button class="btn btn-sm" onclick="toggleAdminUser(${u.id})">Toggle</button></li>`;
+        });
+        html += '</ul>';
+        el.innerHTML = html;
+      } catch(e) { console.error('Failed to load users', e); }
+    }
+
+    window.toggleAdminUser = async function(id) {
+      if(!confirm('Toggle user active status?')) return;
+      try {
+        await adminAPI('/admin/toggle-user/' + id, {method: 'POST'});
+        await refreshAdminUsers();
+      } catch(e) { alert('Failed: ' + (e.message || e)); }
+    }
+
+    document.getElementById('createUserBtn').addEventListener('click', async () => {
+      const un = document.getElementById('newUserName').value.trim();
+      const pw = document.getElementById('newUserPass').value;
+      if(!un || !pw) { alert('Enter username and password'); return; }
+      try {
+        await adminAPI('/admin/create-user', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({username: un, password: pw}) });
+        alert('User created');
+        document.getElementById('newUserName').value = '';
+        document.getElementById('newUserPass').value = '';
+        await refreshAdminUsers();
+      } catch(e) { alert('Failed: ' + (e.message || e)); }
+    });
+
+    document.getElementById('viewAuditBtn').addEventListener('click', async () => {
+      const el = document.getElementById('auditLogs');
+      el.textContent = 'Loading...';
+      try {
+        const res = await adminAPI('/admin/audit/trades');
+        if(!res.audits || res.audits.length === 0) { el.textContent = 'No audit logs'; return; }
+        let html = '<ul>';
+        res.audits.forEach(a => {
+          html += `<li style="border-bottom:1px solid #333;padding:6px"><strong>${a.created_at}</strong><br/>User:${a.user_id} Endpoint:${a.endpoint}<br/>Result:${JSON.stringify(a.result)}</li>`;
+        });
+        html += '</ul>';
+        el.innerHTML = html;
+      } catch(e) { el.textContent = 'Failed: ' + (e.message || e); }
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+    document.getElementById('testDerivEndpointBtn').addEventListener('click', testDerivEndpoint);
+    document.getElementById('adminLoginBtn').addEventListener('click', adminLogin);
+    document.getElementById('adminLoginBtn2').addEventListener('click', adminLogin);
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      adminToken = null;
+      localStorage.removeItem('alfa_admin_token');
+      location.reload();
+    });
+
+    // Init
+    if(adminToken) {
+      initAdmin().catch(() => {
+        adminToken = null;
+        localStorage.removeItem('alfa_admin_token');
+        document.getElementById('adminLoginContainer').style.display = 'block';
+      });
+    } else {
+      document.getElementById('adminLoginContainer').style.display = 'block';
+    }
+  </script>
+</body>
+</html>

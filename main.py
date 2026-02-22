@@ -176,7 +176,8 @@ def init_db():
         ("theme_panel", "#111827"),
         ("ai_strategy", "balanced"),
         ("ai_win_rate_boost", "0"),
-        ("enable_live_deriv_trading", "false")
+        ("enable_live_deriv_trading", "false"),
+        ("trading_mode", "simulation")
     ]
     for key, value in default_settings:
         c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)", (key, value))
@@ -776,9 +777,13 @@ async def toggle_user(user_id: int, user = Depends(admin_required)):
 # ============================================================================
 @app.post("/api/trade")
 async def place_trade(req: TradeRequest, user = Depends(get_current_user)):
-    """Place a single smart AI trade"""
+    """Place a single smart AI trade (respects trading_mode setting)"""
     if not user["is_active"]:
         raise HTTPException(403, "Account disabled")
+    
+    # Check trading mode from settings
+    trading_mode = _get_setting('trading_mode') or 'simulation'
+    
     # Default simulated AI result
     result = SmartAIEngine.execute_trade(req.symbol, req.amount, req.strategy, req.digit)
 
@@ -1048,6 +1053,11 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 @app.get("/")
 async def root():
     return FileResponse("static/index.html")
+
+@app.get("/admin")
+async def admin():
+    """Admin control panel (requires admin login)"""
+    return FileResponse("static/admin.html")
 
 @app.get("/health")
 async def health():

@@ -176,33 +176,6 @@
             <div id="tokensList" class="tokens-list"></div>
           </section>
 
-          <!-- Admin Panel -->
-          <section class="panel" id="adminPanel" style="display:none">
-            <h2>🛠️ Admin</h2>
-            <div class="form-group">
-              <input id="newUserName" placeholder="username" class="form-control" />
-              <input id="newUserPass" placeholder="password" type="password" class="form-control" />
-              <button id="createUserBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Create User</button>
-            </div>
-            <div id="adminUsersList"></div>
-            <hr/>
-            <div class="form-group">
-              <label>Deriv Balance Endpoint</label>
-              <input id="derivEndpoint" placeholder="https://api.deriv.com/...'" class="form-control" />
-              <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
-                <input type="checkbox" id="enableLiveDeriv" />
-                <label for="enableLiveDeriv">Enable Live Deriv Trading (ADMIN)</label>
-              </div>
-              <button id="saveDerivEndpointBtn" class="btn btn-primary" style="width:100%;margin-top:6px">Save Endpoint</button>
-              <button id="testDerivEndpointBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Test Endpoint</button>
-              <div id="derivTestResult" class="muted" style="margin-top:6px"></div>
-            </div>
-            <div class="form-group" style="margin-top:8px">
-              <button id="viewAuditBtn" class="btn btn-secondary" style="width:100%">View Live Trade Audit</button>
-              <div id="auditLogs" style="margin-top:8px;max-height:200px;overflow:auto;font-size:12px"></div>
-            </div>
-          </section>
-
           <!-- Trading History (Live Table) -->
           <section class="panel">
             <h2>📈 Recent Trades</h2>
@@ -612,112 +585,12 @@
         try {
           const meRes = await API('/users/me');
           authenticate(meRes);
-          // show admin panel if admin
-          if(meRes.role && meRes.role === 'admin') {
-            document.getElementById('adminPanel').style.display = 'block';
-            await refreshAdminUsers();
-            await loadAdminSettings();
-          }
+          // Admins should use /admin.html — regular users only see trading UI
         } catch(e) {
           signOut();
         }
       }
     }
-
-    async function loadAdminSettings() {
-      try {
-        const cfg = await API('/api/config');
-        if(cfg && cfg.theme) {
-          const settings = cfg.theme || {};
-          if(settings.deriv_balance_endpoint) document.getElementById('derivEndpoint').value = settings.deriv_balance_endpoint;
-          const live = settings.enable_live_deriv_trading || 'false';
-          document.getElementById('enableLiveDeriv').checked = String(live).toLowerCase() === 'true';
-        }
-      } catch(e) { console.error('Failed to load admin settings', e); }
-    }
-
-    // Admin helpers
-    document.getElementById('createUserBtn').addEventListener('click', async () => {
-      if(!token) { alert('Sign in first'); return; }
-      const username = document.getElementById('newUserName').value.trim();
-      const password = document.getElementById('newUserPass').value;
-      if(!username || !password) { alert('Enter username and password'); return; }
-      try {
-        const res = await API('/admin/create-user', {
-          method: 'POST', headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({username, password})
-        });
-        alert('User created: ' + res.username);
-        document.getElementById('newUserName').value = '';
-        document.getElementById('newUserPass').value = '';
-        await refreshAdminUsers();
-      } catch(e) { alert('Create user failed: ' + (e.message || e)); }
-    });
-
-    async function refreshAdminUsers() {
-      if(!token) return;
-      try {
-        const res = await API('/admin/users');
-        const el = document.getElementById('adminUsersList');
-        if(!res.users || res.users.length === 0) { el.innerHTML = '<p class="muted">No users</p>'; return; }
-        let html = '<ul class="admin-users">';
-        res.users.forEach(u => {
-          html += `<li>${u.username} (${u.role}) - <button class="btn btn-sm" onclick="toggleUser(${u.id})">Toggle Active</button></li>`;
-        });
-        html += '</ul>';
-        el.innerHTML = html;
-      } catch(e) { console.error('Admin users failed:', e); }
-    }
-
-    window.toggleUser = async function(id) {
-      if(!confirm('Toggle user active status?')) return;
-      try {
-        await API('/admin/toggle-user/' + id, {method: 'POST'});
-        await refreshAdminUsers();
-      } catch(e) { alert('Toggle failed: ' + (e.message || e)); }
-    }
-
-    // Deriv endpoint settings
-    document.getElementById('saveDerivEndpointBtn').addEventListener('click', async () => {
-      const endpoint = document.getElementById('derivEndpoint').value.trim();
-      if(!endpoint) { alert('Enter endpoint URL'); return; }
-      try {
-        const enableLive = document.getElementById('enableLiveDeriv').checked;
-        await API('/admin/settings', {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({deriv_balance_endpoint: endpoint, enable_live_deriv_trading: enableLive})});
-        alert('Saved');
-      } catch(e) { alert('Save failed: ' + (e.message || e)); }
-    });
-
-    document.getElementById('testDerivEndpointBtn').addEventListener('click', async () => {
-      const endpoint = document.getElementById('derivEndpoint').value.trim();
-      if(!endpoint) { alert('Enter endpoint URL'); return; }
-      const resultEl = document.getElementById('derivTestResult');
-      resultEl.textContent = 'Testing...';
-      try {
-        // Call backend /api/balance which will use configured endpoint
-        const token = localStorage.getItem('alfa_token');
-        if(!token) { alert('Sign in first'); resultEl.textContent = ''; return; }
-        const res = await API('/api/balance');
-        resultEl.textContent = 'Result: ' + JSON.stringify(res);
-      } catch(e) {
-        resultEl.textContent = 'Test failed: ' + (e.message || e);
-      }
-    });
-
-    document.getElementById('viewAuditBtn').addEventListener('click', async () => {
-      const el = document.getElementById('auditLogs');
-      el.textContent = 'Loading...';
-      try {
-        const res = await API('/admin/audit/trades');
-        if(!res.audits || res.audits.length === 0) { el.textContent = 'No audit logs'; return; }
-        let html = '<ul style="list-style:none;padding:0;margin:0">';
-        res.audits.forEach(a => {
-          html += `<li style="border-bottom:1px solid #222;padding:6px"><strong>${a.created_at}</strong><br/>User:${a.user_id} Endpoint:${a.endpoint}<br/>Payload:${JSON.stringify(a.payload)}<br/>Result:${JSON.stringify(a.result)}</li>`;
-        });
-        html += '</ul>';
-        el.innerHTML = html;
-      } catch(e) { el.textContent = 'Failed to load audit logs: ' + (e.message || e); }
-    });
 
     // Refresh dashboard every 10 seconds
     setInterval(() => {
