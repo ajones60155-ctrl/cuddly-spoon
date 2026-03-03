@@ -30,9 +30,11 @@
         }
     },
     "forwardPorts": [
+        3000,
         8080,
         8081
     ],
+    "postStartCommand": "docker compose up -d",
     "postCreateCommand": "dotnet new install Aspire.ProjectTemplates && cd ./SampleApp && dotnet restore",
     "hostRequirements": {
         "memory": "8gb",
@@ -43,6 +45,10 @@
         "TARGET": "net10.0"
     },
     "portsAttributes": {
+        "3000": {
+            "label": "ALFA Trading App",
+            "onAutoForward": "openBrowser"
+        },
         "8080": {
             "label": "Weather API",
             "onAutoForward": "notify"

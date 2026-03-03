@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ALFA Ai Trader — Sign In</title>
+  <link rel="stylesheet" href="/static/style.css?v=20260222r4">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-title {
+      margin: 0;
+      color: var(--accent);
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .auth-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <section class="auth-card">
+      <h1 class="auth-title">⚡ ALFA Ai Trader</h1>
+      <p class="auth-subtitle">Sign in to continue to your trading platform</p>
+
+      <div class="tabs">
+        <button id="loginTab" class="tab active">Login / Signup</button>
+        <button id="alfaTab" class="tab">ALFA Sign In</button>
+      </div>
+
+      <div id="loginForm" class="auth-form active">
+        <input id="username" placeholder="Username" />
+        <input id="password" placeholder="Password" type="password" />
+        <button id="continueSessionBtn" class="btn btn-secondary" style="display:none">Continue Current Session</button>
+        <button id="loginBtn" class="btn btn-primary">Sign In</button>
+        <button id="signupBtn" class="btn btn-secondary">Create Account</button>
+      </div>
+
+      <div id="alfaForm" class="auth-form">
+        <input id="alfaCode" placeholder="ALFA Master Code" type="password" />
+        <button id="alfaLoginBtn" class="btn btn-primary" style="background:linear-gradient(135deg, #ff6b6b, #ee5a6f)">🔓 ALFA Access</button>
+        <p class="small muted">Use ALFA code for instant admin access</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('alfa_token') || null;
+
+    async function API(path, opts={}) {
+      opts = Object.assign({method:'GET', headers:{}}, opts);
+      if(token) opts.headers['Authorization'] = 'Bearer ' + token;
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      if(!res.ok) throw data;
+      return data;
+    }
+
+    const loginTab = document.getElementById('loginTab');
+    const alfaTab = document.getElementById('alfaTab');
+    const loginForm = document.getElementById('loginForm');
+    const alfaForm = document.getElementById('alfaForm');
+
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const continueSessionBtn = document.getElementById('continueSessionBtn');
+    const loginBtn = document.getElementById('loginBtn');
+    const signupBtn = document.getElementById('signupBtn');
+    const alfaCodeInput = document.getElementById('alfaCode');
+    const alfaLoginBtn = document.getElementById('alfaLoginBtn');
+
+    loginTab.addEventListener('click', () => {
+      loginTab.classList.add('active');
+      alfaTab.classList.remove('active');
+      loginForm.classList.add('active');
+      alfaForm.classList.remove('active');
+    });
+
+    alfaTab.addEventListener('click', () => {
+      alfaTab.classList.add('active');
+      loginTab.classList.remove('active');
+      alfaForm.classList.add('active');
+      loginForm.classList.remove('active');
+    });
+
+    async function goToTradingPlatform() {
+      window.location.href = '/app';
+    }
+
+    loginBtn.addEventListener('click', async () => {
+      const u = usernameInput.value.trim();
+      const p = passwordInput.value;
+      if(!u || !p) { alert('Enter username and password'); return; }
+      try {
+        const res = await fetch('/token', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: `username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`
+        });
+        const data = await res.json();
+        if(!res.ok) {
+          alert(data?.detail || 'Invalid credentials');
+          return;
+        }
+        token = data.access_token;
+        localStorage.setItem('alfa_token', token);
+        await goToTradingPlatform();
+      } catch(e) {
+        alert('Login failed');
+      }
+    });
+
+    continueSessionBtn.addEventListener('click', async () => {
+      if(!token) { alert('No active session found'); return; }
+      try {
+        await API('/users/me');
+        await goToTradingPlatform();
+      } catch(_) {
+        localStorage.removeItem('alfa_token');
+        token = null;
+        continueSessionBtn.style.display = 'none';
+        alert('Previous session expired. Please sign in again.');
+      }
+    });
+
+    signupBtn.addEventListener('click', async () => {
+      const u = usernameInput.value.trim();
+      const p = passwordInput.value;
+      if(!u || !p) { alert('Enter username and password'); return; }
+      try {
+        const signRes = await fetch('/api/signup', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({username: u, password: p})
+        });
+        const signData = await signRes.json();
+        if(!signRes.ok) {
+          alert(signData?.detail || 'Signup failed');
+          return;
+        }
+
+        const loginRes = await fetch('/token', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+          body: `username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`
+        });
+        const loginData = await loginRes.json();
+        if(!loginRes.ok) {
+          alert(loginData?.detail || 'Account created but login failed');
+          return;
+        }
+
+        token = loginData.access_token;
+        localStorage.setItem('alfa_token', token);
+        await goToTradingPlatform();
+      } catch(e) {
+        alert('Signup failed');
+      }
+    });
+
+    alfaLoginBtn.addEventListener('click', async () => {
+      const code = alfaCodeInput.value.trim();
+      if(!code) { alert('Enter ALFA code'); return; }
+      try {
+        const res = await fetch('/token/alfa', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({code})
+        });
+        const data = await res.json();
+        if(!res.ok) {
+          alert(data?.detail || 'Invalid ALFA code');
+          return;
+        }
+        token = data.access_token;
+        localStorage.setItem('alfa_token', token);
+        await goToTradingPlatform();
+      } catch(e) {
+        alert('ALFA sign in failed');
+      }
+    });
+
+    (async function init() {
+      if(!token) return;
+      try {
+        await API('/users/me');
+        continueSessionBtn.style.display = 'inline-flex';
+      } catch (_) {
+        localStorage.removeItem('alfa_token');
+      }
+    })();
+  </script>
+</body>
+</html>

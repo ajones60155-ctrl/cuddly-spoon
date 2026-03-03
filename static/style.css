@@ -3,6 +3,7 @@
    ============================================================================ */
 :root {
   --bg: #0f1724;
+  --bg-deep: #071a2a;
   --card: #111827;
   --accent: #00d1b2;
   --muted: #9aa4b2;
@@ -10,6 +11,14 @@
   --success: #10b981;
   --danger: #ef4444;
   --warning: #f59e0b;
+  
+/* ============================================================================
+   Final Replica Override (Hard Priority)
+   ============================================================================ */
+body.reference-skin .trade-grid {
+  grid-template-columns: minmax(320px, 42%) minmax(500px, 58%) !important;
+  gap: 14px !important;
+}
 }
 
 /* ============================================================================
@@ -25,7 +34,7 @@ html, body {
   height: 100%;
   font-family: 'Inter', 'Segoe UI', 'Roboto', 'Arial', sans-serif;
   color: #e6eef6;
-  background: linear-gradient(180deg, #071029 0%, #071a2a 100%);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
   background-attachment: fixed;
 }
 
@@ -39,6 +48,27 @@ input, select {
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.05);
   color: #e6eef6;
+}
+
+select {
+  background-color: #0b2a4a !important;
+  color: #e6eef6 !important;
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #0b2a4a !important;
+  color: #e6eef6 !important;
+}
+
+select option:checked {
+  background-color: #0f3a66 !important;
+  color: #ffffff !important;
+}
+
+select optgroup {
+  background-color: #0b2a4a !important;
+  color: #e6eef6 !important;
 }
 
 input::placeholder {
@@ -66,7 +96,7 @@ input:focus, select:focus {
   justify-content: space-between;
   align-items: center;
   padding: 16px 24px;
-  background: linear-gradient(90deg, rgba(1, 9, 32, 0.8), rgba(1, 9, 32, 0.4));
+  background: linear-gradient(90deg, var(--bg-deep), var(--bg));
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(10px);
 }
@@ -194,6 +224,327 @@ input:focus, select:focus {
   margin: 0;
 }
 
+/* ============================================================================
+   Reference Style Alignment Pass
+   ============================================================================ */
+.reference-skin {
+  background:
+    radial-gradient(1200px 600px at 0% 100%, rgba(255, 106, 0, 0.22), transparent 45%),
+    radial-gradient(1000px 500px at 100% 0%, rgba(59, 130, 246, 0.12), transparent 50%),
+    linear-gradient(180deg, #050c1b 0%, #071124 100%);
+}
+
+.reference-skin .main {
+  max-width: 1480px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 18px;
+  gap: 14px;
+}
+
+.reference-skin .header {
+  background: linear-gradient(90deg, #060f21, #081428);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.reference-skin .stats-dashboard {
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.reference-skin .stat-card {
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(14, 28, 53, 0.95), rgba(12, 23, 44, 0.92));
+}
+
+.reference-skin .stat-value {
+  font-size: 20px;
+}
+
+.reference-skin .trade-grid {
+  grid-template-columns: minmax(320px, 42%) minmax(500px, 58%);
+  gap: 14px;
+  align-items: start;
+}
+
+.reference-skin .left-column {
+  order: 2;
+}
+
+.reference-skin .right-column {
+  order: 1;
+}
+
+.reference-skin .left-column,
+.reference-skin .right-column {
+  gap: 10px;
+}
+
+.reference-skin .right-column {
+  gap: 8px;
+}
+
+.reference-skin .panel {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(14, 26, 49, 0.96), rgba(10, 20, 40, 0.94));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  padding: 12px;
+  gap: 8px;
+}
+
+.reference-skin .right-column .panel {
+  padding: 10px;
+  gap: 6px;
+}
+
+.reference-skin .tokens-panel,
+.reference-skin .strategies-panel,
+.reference-skin .history-panel,
+.reference-skin .learning-panel,
+.reference-skin .theme-panel {
+  background: linear-gradient(180deg, rgba(16, 31, 56, 0.96), rgba(13, 25, 46, 0.94));
+}
+
+.reference-skin .trading-actions-panel,
+.reference-skin .killer-panel,
+.reference-skin .manual-trade-panel,
+.reference-skin .unified-intel-panel,
+.reference-skin .burst-panel {
+  background: linear-gradient(180deg, rgba(15, 30, 59, 0.98), rgba(10, 23, 45, 0.95));
+}
+
+.reference-skin .panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 124, 59, 0.14);
+}
+
+.reference-skin .panel h2 {
+  font-size: 13px;
+  letter-spacing: 0.2px;
+  margin-bottom: 4px;
+}
+
+.reference-skin .form-group {
+  gap: 4px;
+}
+
+.reference-skin .right-column .form-group {
+  gap: 3px;
+}
+
+.reference-skin .form-control,
+.reference-skin input,
+.reference-skin select {
+  background: rgba(10, 22, 44, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  min-height: 36px;
+}
+
+.reference-skin .action-grid {
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.reference-skin .action-btn,
+.reference-skin .btn,
+.reference-skin .killer-btn {
+  width: 100%;
+  min-height: 38px;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+.reference-skin .trading-actions-panel .action-btn,
+.reference-skin .manual-trade-panel .btn,
+.reference-skin .burst-panel .btn,
+.reference-skin .killer-btn {
+  justify-content: flex-start;
+  padding-left: 14px;
+}
+
+.reference-skin #manualTradeBtn {
+  background: linear-gradient(90deg, #15b88d, #0aa77f);
+  color: #042026;
+}
+
+.reference-skin #sequenceDiffersBtn,
+.reference-skin #autoDiffersBtn,
+.reference-skin #autoStrongToggleBtn,
+.reference-skin #kingIntelligenceToggle {
+  background: linear-gradient(90deg, rgba(31, 50, 86, 0.95), rgba(35, 60, 100, 0.95));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.reference-skin .strategy-toggle-grid {
+  gap: 4px;
+}
+
+.reference-skin .strategy-toggle-grid label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 6px 8px;
+}
+
+.reference-skin .strategy-toggle-grid label span {
+  font-size: 11px;
+  color: #d7dfeb;
+}
+
+.reference-skin .strategy-toggle {
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+  position: relative;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.reference-skin .strategy-toggle::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  top: 2px;
+  left: 2px;
+  background: #fff;
+  transition: transform .2s ease;
+}
+
+.reference-skin .strategy-toggle:checked {
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+}
+
+.reference-skin .strategy-toggle:checked::after {
+  transform: translateX(16px);
+}
+
+.reference-skin .indicator-box {
+  background: rgba(12, 25, 48, 0.9);
+  border: 1px solid rgba(86, 135, 255, 0.25);
+  border-radius: 10px;
+}
+
+.reference-skin .unified-intel-panel .intel-block {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px;
+  background: rgba(9, 18, 35, 0.75);
+}
+
+.reference-skin .unified-intel-panel .intel-block-prediction {
+  margin-top: 4px;
+}
+
+.reference-skin .manual-trade-panel .indicator-box {
+  margin-top: 2px;
+}
+
+.reference-skin .manual-trade-panel .form-group,
+.reference-skin .manual-trade-panel .indicator-box,
+.reference-skin .manual-trade-panel > .btn,
+.reference-skin .manual-trade-panel #tradeResult {
+  max-width: 100%;
+}
+
+.reference-skin .manual-trade-panel .manual-intel-block {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px;
+  background: rgba(9, 18, 35, 0.75);
+  margin-top: 3px;
+}
+
+.reference-skin .tick-grid {
+  gap: 5px;
+}
+
+.reference-skin .tick-chip {
+  border-radius: 8px;
+  background: rgba(22, 39, 70, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.reference-skin #predictionDigits {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.reference-skin .prediction-cell {
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(16, 38, 73, 0.95), rgba(13, 31, 61, 0.95));
+}
+
+.reference-skin .prediction-cell.selected {
+  background: linear-gradient(180deg, rgba(34, 98, 220, 0.9), rgba(22, 71, 180, 0.9));
+  border-color: rgba(109, 178, 255, 0.8);
+}
+
+.theme-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 2px 0 6px;
+}
+
+.theme-presets .btn {
+  min-height: 30px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.trade-button-manager label span {
+  font-size: 11px;
+}
+
+.reference-skin .trade-history-table {
+  max-height: 210px;
+  border-radius: 8px;
+}
+
+@media (max-width: 1280px) and (min-width: 1101px) {
+  .reference-skin .trade-grid {
+    grid-template-columns: minmax(320px, 45%) minmax(430px, 55%);
+    gap: 12px;
+  }
+}
+
+.reference-skin .learning-panel #learningSummary,
+.reference-skin .history-panel .muted,
+.reference-skin .theme-panel .muted {
+  font-size: 11px;
+  margin: 0;
+}
+
+.reference-skin .theme-panel .btn,
+.reference-skin .tokens-panel .btn {
+  min-height: 34px;
+}
+
+@media (max-width: 1100px) {
+  .reference-skin .trade-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .reference-skin .left-column,
+  .reference-skin .right-column {
+    order: initial;
+  }
+}
+
 .stat-value {
   font-size: 24px;
   font-weight: 700;
@@ -252,6 +603,69 @@ input:focus, select:focus {
   color: #fff;
 }
 
+.indicator-box {
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 10px;
+  background: rgba(255,255,255,0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.indicator-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.indicator-tag {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  color: var(--muted);
+}
+
+.indicator-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+
+.indicator-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width .25s ease;
+}
+
+.indicator-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 12px;
+}
+
+#indicatorAiNotes {
+  text-align: right;
+  max-width: 68%;
+}
+
+.learning-adjust-positive {
+  color: var(--success);
+}
+
+.learning-adjust-negative {
+  color: var(--danger);
+}
+
+.learning-adjust-neutral {
+  color: var(--muted);
+}
+
 /* ============================================================================
    Form Styling
    ============================================================================ */
@@ -273,6 +687,11 @@ input:focus, select:focus {
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.05);
   color: #e6eef6;
+}
+
+select.form-control {
+  background-color: #0b2a4a !important;
+  color: #e6eef6 !important;
 }
 
 .form-control:focus {
@@ -459,6 +878,8 @@ input:focus, select:focus {
    ============================================================================ */
 .trade-history-table {
   overflow-x: auto;
+  overflow-y: auto;
+  max-height: 320px;
 }
 
 .history-table {
@@ -490,6 +911,164 @@ input:focus, select:focus {
 
 .history-table tr:hover {
   background: rgba(255, 255, 255, 0.02);
+}
+
+.history-summary {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.history-summary .summary-live {
+  color: var(--success);
+}
+
+.history-summary .summary-shadow {
+  color: var(--warning);
+}
+
+.history-summary .summary-sim {
+  color: var(--accent);
+}
+
+.history-source {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.history-source.source-live {
+  color: var(--success);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.history-source.source-shadow {
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.history-source.source-sim {
+  color: var(--accent);
+  background: rgba(0, 209, 178, 0.12);
+}
+
+.strategy-toggle-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.strategy-toggle-grid label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+}
+
+.tick-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tick-chip {
+  text-align: center;
+  font-size: 12px;
+  padding: 6px 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6eef6;
+}
+
+.tick-chip.latest {
+  background: rgba(16, 185, 129, 0.25);
+  color: #34d399;
+  font-weight: 700;
+}
+
+#predictionDigits {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.prediction-cell {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(14, 26, 52, 0.85);
+  color: #e6eef6;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.prediction-cell:hover {
+  transform: translateY(-1px);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.prediction-cell.selected {
+  border-color: var(--accent);
+  background: rgba(0, 209, 178, 0.18);
+}
+
+.prediction-cell.live {
+  box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.55);
+}
+
+.prediction-digit {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.prediction-percent {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.live-last-digit {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+.trade-popup {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.2s ease;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #fff;
+  max-width: 340px;
+  font-size: 13px;
+}
+
+.trade-popup.success {
+  background: rgba(16, 185, 129, 0.95);
+}
+
+.trade-popup.danger {
+  background: rgba(239, 68, 68, 0.95);
+}
+
+.trade-popup.show {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ============================================================================

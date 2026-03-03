@@ -4,9 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>ALFA Ai Trader — SmartAI Trading Platform</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=20260222r4">
+  <link rel="stylesheet" href="/static/style-app-force.css?v=20260222r2">
 </head>
-<body>
+<body class="reference-skin">
   <div class="container">
     <!-- Header -->
     <header class="header">
@@ -17,26 +18,8 @@
       <div class="header-right">
         <div id="userInfo" class="user-info" style="display:none">
           <span id="currentUser" class="user-name">User</span>
+          <button id="authPageBtn" class="btn btn-secondary">Switch Account</button>
           <button id="logoutBtn" class="btn btn-secondary">Sign Out</button>
-        </div>
-        <div id="authSection" class="auth-section">
-          <div class="tabs">
-            <button id="loginTab" class="tab active">Standard Login</button>
-            <button id="alfaTab" class="tab">ALFA Code</button>
-          </div>
-          
-          <div id="loginForm" class="auth-form active">
-            <input id="username" placeholder="Username" />
-            <input id="password" placeholder="Password" type="password" />
-            <button id="loginBtn" class="btn btn-primary">Sign In</button>
-            <button id="signupBtn" class="btn btn-secondary">Create Account</button>
-          </div>
-
-          <div id="alfaForm" class="auth-form">
-            <input id="alfaCode" placeholder="ALFA Master Code" type="password" />
-            <button id="alfaLoginBtn" class="btn btn-primary" style="background:linear-gradient(135deg, #ff6b6b, #ee5a6f)">🔓 ALFA Access</button>
-            <p class="small muted">Instant master access to platform</p>
-          </div>
         </div>
       </div>
     </header>
@@ -48,7 +31,7 @@
         <div class="stat-card">
           <h3>Balance</h3>
           <p class="stat-value" id="balance">$1,000.00</p>
-          <p class="stat-label">Account Balance</p>
+          <p class="stat-label" id="balanceMeta">Account Balance</p>
         </div>
         <div class="stat-card">
           <h3>Total Trades</h3>
@@ -72,41 +55,46 @@
         <!-- Left Column: Trading Controls -->
         <div class="left-column">
           <!-- Volatility Automation Buttons -->
-          <section class="panel">
-            <h2>🎯 Volatility Automation</h2>
+          <section class="panel trading-actions-panel">
+            <h2>⚡ AUTO TRADE</h2>
             <div class="action-grid">
               <button class="action-btn action-btn-green" data-action="auto_random_all_vol">
-                Trade All 10 Vol Markets
+                ⚡ AUTO RANDOM TRADE (All 20 Pairs)
               </button>
               <button class="action-btn action-btn-blue" data-action="trade_1s_indices">
-                🚀 1-Second Indices
+                🤖 AI AUTO TRADE (SUPER FAST)
               </button>
               <button class="action-btn action-btn-purple" data-action="boom_crash_sweep">
-                💥 Boom/Crash Sweep
+                💥 INSTANT 5 ON DIGIT 1
               </button>
               <button class="action-btn action-btn-orange" data-action="ai_burst">
-                🤖 AI Burst (10x)
+                🔥 CONTINUOUS FAST TRADE
               </button>
               <button class="action-btn action-btn-pink" data-action="random_mixed">
-                🎲 Random Mix
+                🎯 Trade All 7 Jump Pairs
+              </button>
+              <button class="action-btn action-btn-blue" data-action="xrp_xau_sweep">
+                💱 XRP + XAU QUICK SWEEP
               </button>
             </div>
+            <p id="liveRequestStatus" class="muted" style="margin-top:8px;">Status: Idle</p>
+            <p id="tradeProgressIndicator" class="muted" style="margin-top:4px;color:var(--muted)">Trade Progress: Idle</p>
           </section>
 
           <!-- Killer Gx Sequence (Fancy Button) -->
-          <section class="panel">
-            <h2>⚔️ Killer Gx Sequence</h2>
+          <section class="panel killer-panel">
+            <h2>⚡ Smart Trade (Admin)</h2>
             <button id="killerBtn" class="killer-btn">
-              🔥 ACTIVATE KILLER GX
+              ⚡ KILLER Gx (0.4s)
             </button>
             <p id="killerStatus" class="killer-status">—</p>
           </section>
 
           <!-- Manual Trading Controls -->
-          <section class="panel">
-            <h2>📊 Manual Trade</h2>
+          <section class="panel manual-trade-panel">
+            <h2>📊 Custom Trade Settings</h2>
             <div class="form-group">
-              <label>Market</label>
+              <label>Market Type</label>
               <select id="symbol" class="form-control">
                 <option value="R_10">Volatility 10</option>
                 <option value="R_25">Volatility 25</option>
@@ -124,27 +112,165 @@
                 <option value="CRASH_1000">Crash 1000</option>
                 <option value="CRASH_500">Crash 500</option>
                 <option value="CRASH_300">Crash 300</option>
+                <option value="XRP/USDT">XRP/USDT</option>
+                <option value="XAUUSD">XAUUSD (Gold)</option>
               </select>
             </div>
             <div class="form-group">
-              <label>Stake</label>
+              <label>Stake Amount</label>
               <input id="tradeAmount" type="number" value="1.0" min="0.1" step="0.1" class="form-control" />
             </div>
             <div class="form-group">
+              <label>Trade Type</label>
+              <select id="tradeType" class="form-control">
+                <option value="CALL" selected>Rise / CALL</option>
+                <option value="PUT">Fall / PUT</option>
+                <option value="DIGITDIFF">Differs Digit</option>
+                <option value="DIGITMATCH">Matches Digit</option>
+                <option value="DIGITOVER">Digit Over</option>
+                <option value="DIGITUNDER">Digit Under</option>
+                <option value="DIGITEVEN">Digit Even</option>
+                <option value="DIGITODD">Digit Odd</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tick Duration</label>
+              <input id="tickDuration" type="number" value="3" min="1" max="20" step="1" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label>Select Digit (0-9)</label>
+              <select id="selectedDigit" class="form-control">
+                <option value="0">0</option>
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+              </select>
+            </div>
+            <button id="kingIntelligenceToggle" class="btn btn-secondary" style="width:100%">King Intelligence: OFF</button>
+            <div class="form-group">
               <label>Strategy</label>
               <select id="strategy" class="form-control">
+                <option value="auto">Adaptive Auto (dynamic by performance)</option>
                 <option value="balanced" selected>Balanced (±0%)</option>
                 <option value="aggressive">Aggressive (+5%)</option>
                 <option value="conservative">Conservative (-2%)</option>
               </select>
             </div>
-            <button id="manualTradeBtn" class="btn btn-primary" style="width:100%">Execute Manual Trade</button>
+            <div class="indicator-box">
+              <div class="indicator-head">
+                <strong>🧠 Smart Entry Indicator</strong>
+                <span id="indicatorSignal" class="indicator-tag">WAIT</span>
+              </div>
+              <div class="indicator-meter">
+                <div id="indicatorBar" class="indicator-fill" style="width: 0%"></div>
+              </div>
+              <div class="indicator-row">
+                <span>Confidence:</span>
+                <strong id="indicatorConfidence">--%</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Base/Learn:</span>
+                <strong id="indicatorLearningInline">--% / --</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Projected Accuracy:</span>
+                <strong id="indicatorProjected">--%</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Regime / Risk:</span>
+                <strong id="indicatorRegimeRisk">-- / --</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Timing:</span>
+                <span id="indicatorTiming">Waiting for data...</span>
+              </div>
+              <div class="indicator-row">
+                <span>Action:</span>
+                <span id="indicatorAction">--</span>
+              </div>
+              <div class="indicator-row">
+                <span>AI Notes:</span>
+                <span id="indicatorAiNotes">--</span>
+              </div>
+              <div class="indicator-row" style="margin-top:6px;border-top:1px solid rgba(124,147,197,.18);padding-top:6px;">
+                <span><strong>Adaptive Mode</strong></span>
+                <span id="adaptiveState">--</span>
+              </div>
+              <div class="indicator-row">
+                <span>Sample / Win:</span>
+                <strong id="adaptiveSampleWin">--</strong>
+              </div>
+              <div class="indicator-row">
+                <span>PnL/Trade:</span>
+                <strong id="adaptivePnlPerTrade">--</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Profile:</span>
+                <strong id="adaptiveProfile">--</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Shifts (E/D/C):</span>
+                <strong id="adaptiveShifts">--</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Quality Req:</span>
+                <strong id="adaptiveThresholds">--</strong>
+              </div>
+              <div class="indicator-row">
+                <span>Reason:</span>
+                <span id="adaptiveReason">--</span>
+              </div>
+            </div>
+            <div class="intel-block intel-block-prediction manual-intel-block">
+              <p class="muted">Last Digit Predictions (R_10 / 24 ticks)</p>
+              <p class="muted" id="predictionGuide">Click any digit to select for DIFFERS trade</p>
+              <p class="muted" id="predictionMeta">Loading prediction model...</p>
+              <div id="predictionDigits" class="tick-grid"></div>
+              <p id="liveLastDigit" class="live-last-digit">Last Digit: --</p>
+            </div>
+
+            <div class="trade-action-item" id="tradeActionSequenceWrap">
+              <button id="sequenceDiffersBtn" class="btn btn-secondary" style="width:100%;margin-bottom:6px;">-3x Sequence Differs</button>
+            </div>
+            <div class="trade-action-item" id="tradeActionManualWrap">
+              <button id="manualTradeBtn" class="btn btn-primary" style="width:100%;margin-bottom:6px;">Place Trade X Trade</button>
+            </div>
+            <div class="trade-action-item" id="tradeActionAutoDiffersWrap">
+              <button id="autoDiffersBtn" class="btn btn-secondary" style="width:100%">Start Auto Trading (Random Differs)</button>
+            </div>
+            <p id="realTurboBadge" class="muted" style="margin-top:6px;">⚡ Real Turbo: OFF</p>
+            <p id="autoDiffersStatus" class="muted" style="margin-top:6px;">Admin auto trading: OFF</p>
             <div id="tradeResult" class="muted" style="margin-top:8px;"></div>
+            <div class="form-group trade-action-item" id="tradeActionAutoStrongWrap" style="margin-top:10px;">
+              <label>Auto Strong Entry Trades (1-10)</label>
+              <input id="autoStrongCount" type="number" value="1" min="1" max="10" class="form-control" />
+              <button id="autoStrongToggleBtn" class="btn btn-secondary" style="width:100%;margin-top:6px;">Auto Strong Entry: OFF</button>
+              <p id="autoStrongStatus" class="muted" style="margin-top:6px;">Waiting for setup...</p>
+            </div>
+            <div class="form-group trade-action-item" id="tradeActionLazyWrap" style="margin-top:10px;">
+              <label>Lazy Millionaire (Target Mode)</label>
+              <input id="lazyTargetProfit" type="number" value="20" min="1" step="1" class="form-control" placeholder="Target profit (USD)" />
+              <input id="lazyTradeAmount" type="number" value="1" min="0.35" step="0.1" class="form-control" placeholder="Stake per trade" style="margin-top:6px;" />
+              <input id="lazyMinConfidence" type="number" value="80" min="70" max="99" step="1" class="form-control" placeholder="Minimum confidence %" style="margin-top:6px;" />
+              <input id="lazySessionStopLoss" type="number" value="10" min="1" step="1" class="form-control" placeholder="Session stop loss (USD)" style="margin-top:6px;" />
+              <input id="lazyMaxDrawdown" type="number" value="10" min="1" step="1" class="form-control" placeholder="Max drawdown from peak (USD)" style="margin-top:6px;" />
+              <input id="lazyMaxLossStreak" type="number" value="3" min="1" max="10" step="1" class="form-control" placeholder="Max consecutive losses" style="margin-top:6px;" />
+              <input id="lazyWinStepPct" type="number" value="10" min="1" max="100" step="1" class="form-control" placeholder="Win step increase %" style="margin-top:6px;" />
+              <input id="lazyMaxStake" type="number" value="5" min="0.35" step="0.1" class="form-control" placeholder="Max stake cap" style="margin-top:6px;" />
+              <button id="lazyToggleBtn" class="btn btn-secondary" style="width:100%;margin-top:6px;">Lazy Millionaire: OFF</button>
+              <p id="lazyStatus" class="muted" style="margin-top:6px;">Runs every 2s with risk guards and stops at target. No guaranteed outcomes.</p>
+            </div>
           </section>
 
           <!-- Custom AI Burst -->
-          <section class="panel">
-            <h2>💎 Custom AI Burst</h2>
+          <section class="panel burst-panel" id="burstPanel">
+            <h2>💎 Sequential Trade Cycle</h2>
             <div class="form-group">
               <label>Number of Trades</label>
               <input id="burstCount" type="number" value="10" min="1" max="100" class="form-control" />
@@ -157,45 +283,153 @@
         <!-- Right Column: Sidebar -->
         <div class="right-column">
           <!-- API Token Management -->
-          <section class="panel">
-            <h2>🔑 API Tokens</h2>
+          <section class="panel tokens-panel">
+            <h2>💳 Account Overview</h2>
             <div class="form-group">
-              <input id="tokenName" placeholder="Token Name" class="form-control" />
-              <button id="createTokenBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Create Token</button>
+              <label>Connect Deriv API (Single Token)</label>
+              <input id="importTokenValue" placeholder="Paste your raw Deriv token" class="form-control" />
+              <button id="importTokenBtn" class="btn btn-primary" style="width:100%;margin-top:6px">Connect Deriv</button>
+              <button id="disconnectTokenBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Disconnect Deriv</button>
+              <p id="derivConnectionStatus" class="muted" style="margin-top:6px">Connection Status: Checking...</p>
+              <p id="derivWalletName" class="muted" style="margin-top:4px">Connected Wallet: --</p>
+              <p id="derivComplianceBadge" class="muted" style="margin-top:4px">Deriv Compliance: Checking...</p>
             </div>
             <div class="form-group">
-              <label>Import External Token</label>
-              <input id="importTokenName" placeholder="Friendly name" class="form-control" />
-              <input id="importTokenValue" placeholder="Paste token here" class="form-control" />
-              <select id="importTokenType" class="form-control">
-                <option value="generic">Generic</option>
-                <option value="deriv">Deriv</option>
+              <label>Convert Simulation Profit to Real Side</label>
+              <input id="transferProfitAmount" type="number" min="0.01" step="0.01" placeholder="Leave empty to transfer all available profit" class="form-control" />
+              <button id="transferProfitBtn" class="btn btn-primary" style="width:100%;margin-top:6px">Transfer Profit</button>
+              <p id="transferProfitStatus" class="muted" style="margin-top:6px">Transferable simulation profit: $0.00</p>
+            </div>
+            <div class="form-group">
+              <label>USD Live Wallet ↔ Deriv Wallet</label>
+              <input id="usdDerivTransferAmount" type="number" min="0.01" step="0.01" placeholder="Amount to transfer" class="form-control" />
+              <button id="usdToDerivBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Transfer USD Live → Deriv</button>
+              <button id="derivToUsdBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Transfer Deriv → USD Live</button>
+              <button id="syncDerivMirrorBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Sync Deriv Mirror</button>
+              <p id="usdDerivTransferStatus" class="muted" style="margin-top:6px">USD↔Deriv wallet bridge ready.</p>
+               <p id="derivTransferPolicyBanner" class="muted" style="margin-top:4px;margin-bottom:6px;color:var(--warning)">Broker-truth policy loading...</p>
+            </div>
+            <div class="form-group">
+              <button id="gatewayToggleBtn" class="btn btn-secondary" style="width:100%;margin-top:2px">Gateway Enforcement: OFF</button>
+              <p id="gatewayStatus" class="muted" style="margin-top:6px">Regular mode: no simulation shield enforcement.</p>
+            </div>
+            <div class="form-group">
+              <button id="reconcileShieldBtn" class="btn btn-secondary" style="width:100%;margin-top:2px">Reconcile Pending Shield Trades</button>
+              <p id="shieldStatus" class="muted" style="margin-top:6px">Shield status: loading...</p>
+            </div>
+            <div class="form-group">
+              <button id="resetSimBalanceBtn" class="btn btn-secondary" style="width:100%;margin-top:2px">Reset Simulation Balance</button>
+            </div>
+            <button id="refreshTransferHistoryBtn" class="btn btn-secondary" style="width:100%;margin-bottom:6px">Refresh Transfer History</button>
+            <div id="transferHistory" class="trade-history-table">
+              <p class="muted">No transfer history yet.</p>
+            </div>
+            <button id="refreshUsdDerivHistoryBtn" class="btn btn-secondary" style="width:100%;margin-top:8px;margin-bottom:6px">Refresh USD↔Deriv History</button>
+            <div id="usdDerivTransferHistory" class="trade-history-table">
+              <p class="muted">No USD↔Deriv transfers yet.</p>
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+              <label>Crypto Withdrawal</label>
+              <select id="cryptoWithdrawAsset" class="form-control">
+                <option value="USDC" selected>USDC</option>
+                <option value="BTC">BTC</option>
               </select>
-              <button id="importTokenBtn" class="btn btn-primary" style="width:100%;margin-top:6px">Import Token</button>
+              <select id="cryptoWithdrawNetwork" class="form-control">
+                <option value="ERC20" selected>USDC - ERC20</option>
+                <option value="TRC20">USDC - TRC20</option>
+                <option value="BASE">USDC - BASE</option>
+                <option value="SOL">USDC - SOL</option>
+                <option value="BTC">BTC - BTC</option>
+              </select>
+              <input id="cryptoWithdrawAddress" placeholder="Destination wallet address" class="form-control" style="margin-top:6px" />
+              <input id="cryptoWithdrawTag" placeholder="Destination tag/memo (optional)" class="form-control" style="margin-top:6px" />
+              <input id="cryptoWithdrawAmount" type="number" min="0.01" step="0.01" placeholder="Amount" class="form-control" style="margin-top:6px" />
+              <button id="requestCryptoWithdrawalBtn" class="btn btn-secondary" style="width:100%;margin-top:6px">Request Crypto Withdrawal</button>
+              <p id="cryptoWithdrawalStatus" class="muted" style="margin-top:6px">Crypto payout queue ready.</p>
+              <p id="cryptoEngineStatus" class="muted" style="margin-top:4px">Crypto engine status: checking...</p>
+            </div>
+            <button id="refreshCryptoWithdrawalsBtn" class="btn btn-secondary" style="width:100%;margin-top:8px;margin-bottom:6px">Refresh Crypto Withdrawals</button>
+            <div id="cryptoWithdrawalHistory" class="trade-history-table">
+              <p class="muted">No crypto withdrawals yet.</p>
             </div>
             <div id="tokensList" class="tokens-list"></div>
           </section>
 
+          <section class="panel strategies-panel">
+            <h2>📋 Trading Strategies</h2>
+            <div class="strategy-toggle-grid" id="strategyToggleGrid">
+              <label><span>G Digit even/odd analysis</span><input type="checkbox" class="strategy-toggle" value="G_EVEN_ODD"></label>
+              <label><span>Trade X matches/differs analysis</span><input type="checkbox" class="strategy-toggle" value="TRADE_X_MATCH_DIFF"></label>
+              <label><span>Fast MX over/under + rise/fall</span><input type="checkbox" class="strategy-toggle" value="FAST_MX_OVER_UNDER_RISE_FALL"></label>
+              <label><span>M Pro professional accumulator</span><input type="checkbox" class="strategy-toggle" value="M_PRO_ACCUMULATOR"></label>
+              <label><span>Gas Gas leverage profile</span><input type="checkbox" class="strategy-toggle" value="GAS_GAS_LEVERAGE"></label>
+            </div>
+          </section>
+
           <!-- Trading History (Live Table) -->
-          <section class="panel">
-            <h2>📈 Recent Trades</h2>
+          <section class="panel history-panel">
+            <h2>🚫 Disabled Strategies</h2>
             <div id="tradeHistory" class="trade-history-table">
               <p class="muted">No trades yet. Start trading to see history!</p>
             </div>
           </section>
 
+          <section class="panel learning-panel">
+            <h2>🧠 System Signals</h2>
+            <p id="learningSummary" class="muted">Learning profiles update after each trade...</p>
+            <div id="learningStats" class="trade-history-table">
+              <p class="muted">No learning data yet. Place trades to train the model.</p>
+            </div>
+            <div id="aiDiagnostics" class="trade-history-table" style="margin-top:8px;">
+              <p class="muted">AI diagnostics loading...</p>
+            </div>
+          </section>
+
           <!-- Theme Customization -->
-          <section class="panel">
-            <h2>🎨 Theme Customization</h2>
+          <section class="panel theme-panel">
+            <h2>🎛️ Interface Controls</h2>
+            <div class="form-group">
+              <label>Performance Mode</label>
+              <select id="perfMode" class="form-control">
+                <option value="smooth" selected>Smooth (stable, lower load)</option>
+                <option value="fast">Fast (more frequent updates)</option>
+                <option value="turbo">Turbo (max speed + strict anti-freeze)</option>
+              </select>
+              <p id="perfModeStatus" class="muted">Mode: Smooth</p>
+            </div>
+            <div class="form-group">
+              <button id="realTurboExecutionToggle" class="btn btn-secondary" style="width:100%">Real Turbo Execution: OFF</button>
+              <p id="realTurboExecutionStatus" class="muted">Normal real-mode speed profile.</p>
+            </div>
+            <div class="form-group">
+              <button id="dominanceGuardToggle" class="btn btn-secondary" style="width:100%">Wins/Profits First: ON</button>
+              <p id="dominanceGuardStatus" class="muted">Prioritize highest-probability setups first; lower-quality entries are blocked.</p>
+            </div>
             <div class="form-group">
               <label>Primary Color</label>
-              <input id="primaryColor" type="color" value="#00d1b2" class="color-picker" />
+              <input id="primaryColor" type="color" value="#3b82f6" class="color-picker" />
             </div>
             <div class="form-group">
               <label>Background</label>
-              <input id="bgColor" type="color" value="#0f1724" class="color-picker" />
+              <input id="bgColor" type="color" value="#121a33" class="color-picker" />
+            </div>
+            <div class="theme-presets" id="themePresets">
+              <button type="button" class="btn btn-secondary theme-preset" data-primary="#3b82f6" data-bg="#121a33">Night Neon</button>
+              <button type="button" class="btn btn-secondary theme-preset" data-primary="#f59e0b" data-bg="#1a1327">Amber Glow</button>
+              <button type="button" class="btn btn-secondary theme-preset" data-primary="#ec4899" data-bg="#1a1330">Pulse Pink</button>
             </div>
             <button id="applyThemeBtn" class="btn btn-secondary" style="width:100%">Apply Theme</button>
+            <div class="form-group" style="margin-top:10px;">
+              <label>Trade Buttons Visibility</label>
+              <div class="strategy-toggle-grid trade-button-manager">
+                <label><span>Place Trade X Trade</span><input type="checkbox" class="trade-btn-toggle" data-key="manual" checked></label>
+                <label><span>-3x Sequence Differs</span><input type="checkbox" class="trade-btn-toggle" data-key="sequence" checked></label>
+                <label><span>Start Auto Trading (Random Differs)</span><input type="checkbox" class="trade-btn-toggle" data-key="autoDiffers" checked></label>
+                <label><span>Auto Strong Entry</span><input type="checkbox" class="trade-btn-toggle" data-key="autoStrong" checked></label>
+                <label><span>Lazy Millionaire</span><input type="checkbox" class="trade-btn-toggle" data-key="lazyMode" checked></label>
+                <label><span>Custom AI Burst</span><input type="checkbox" class="trade-btn-toggle" data-key="burst" checked></label>
+              </div>
+            </div>
           </section>
         </div>
       </div>
@@ -203,18 +437,60 @@
   </div>
 
   <script>
+    const REQUEST_TIMEOUT_MS = 90000;
+    const POLL_TIMEOUT_MS = 12000;
+    const QUICK_ANALYZE_CADENCE_MS = 400;
+    const QUICK_ANALYZE_TIMEOUT_MS = 400;
+    const pollControllers = new Map();
+    const POLL_PROFILES = {
+      smooth: { dashboardMs: 12000, indicatorMs: 3500, ticksMs: 5000, historyMs: 4500, tokensMs: 15000, tradeWindowMs: 1800 },
+      fast: { dashboardMs: 9000, indicatorMs: 2500, ticksMs: 3500, historyMs: 3000, tokensMs: 12000, tradeWindowMs: 2000 },
+      turbo: { dashboardMs: 6500, indicatorMs: 1800, ticksMs: 2200, historyMs: 2200, tokensMs: 9000, tradeWindowMs: 2600 }
+    };
+    let activePollProfileKey = localStorage.getItem('alfa_perf_mode') || 'smooth';
+    if(!POLL_PROFILES[activePollProfileKey]) activePollProfileKey = 'smooth';
+    let activePollProfile = POLL_PROFILES[activePollProfileKey];
+    let pollerHandles = [];
+
     // ============================================================================
     // API Helper with Token Management
     // ============================================================================
     async function API(path, opts={}) {
       opts = Object.assign({method:'GET', headers:{}}, opts);
       if(token) opts.headers['Authorization'] = 'Bearer ' + token;
-      const res = await fetch(path, opts);
+      const cancelKey = opts.cancelKey || null;
+      delete opts.cancelKey;
+
+      if(cancelKey) {
+        const previous = pollControllers.get(cancelKey);
+        if(previous) {
+          try { previous.abort(); } catch(_) {}
+        }
+      }
+
+      const timeoutMs = opts.timeoutMs || REQUEST_TIMEOUT_MS;
+      delete opts.timeoutMs;
+      const controller = new AbortController();
+      if(cancelKey) pollControllers.set(cancelKey, controller);
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      let res;
+      try {
+        res = await fetch(path, {...opts, signal: controller.signal});
+      } catch (err) {
+        if(err && err.name === 'AbortError') {
+          throw new Error('Request timed out. Please try again.');
+        }
+        throw err;
+      } finally {
+        if(cancelKey && pollControllers.get(cancelKey) === controller) {
+          pollControllers.delete(cancelKey);
+        }
+        clearTimeout(timeoutId);
+      }
       if(res.status === 401) {
         token = null; 
         localStorage.removeItem('alfa_token');
-        alert('Session expired — please sign in again');
-        location.reload();
+        window.location.href = '/auth';
         throw new Error('Unauthorized');
       }
       const data = await res.json();
@@ -222,45 +498,388 @@
       return data;
     }
 
+    function setButtonBusy(btn, busy, busyText = 'Processing...') {
+      if(!btn) return;
+      if(busy) {
+        if(!btn.dataset.originalText) btn.dataset.originalText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = busyText;
+        setLiveRequestStatus(`Status: ${busyText}`);
+      } else {
+        btn.disabled = false;
+        if(btn.dataset.originalText) btn.textContent = btn.dataset.originalText;
+        setLiveRequestStatus('Status: Idle');
+      }
+    }
+
+    function setLiveRequestStatus(text) {
+      const statusEl = document.getElementById('liveRequestStatus');
+      if(!statusEl) return;
+      statusEl.textContent = text;
+    }
+
+    function getAutoSizeStatusSuffix(res) {
+      if(!res || !res.auto_size_applied) return '';
+      const before = Number(res.auto_size_amount_before ?? 0);
+      const after = Number(res.auto_size_amount_after ?? 0);
+      const live = Number(res.deriv_live_balance ?? 0);
+      return ` | Auto-size applied (${before.toFixed(2)}→${after.toFixed(2)}, Deriv ${live.toFixed(2)})`;
+    }
+
+    function getAutoSizePopupSuffix(res) {
+      if(!res || !res.auto_size_applied) return '';
+      const before = Number(res.auto_size_amount_before ?? 0);
+      const after = Number(res.auto_size_amount_after ?? 0);
+      const live = Number(res.deriv_live_balance ?? 0);
+      return ` • Auto-size ${before.toFixed(2)}→${after.toFixed(2)} (Deriv ${live.toFixed(2)})`;
+    }
+
+    function setTradeProgressIndicator(active, detail = '') {
+      const indicatorEl = document.getElementById('tradeProgressIndicator');
+      if(!indicatorEl) return;
+      if(active) {
+        indicatorEl.textContent = `Trade Progress: In Progress${detail ? ` • ${detail}` : ''}`;
+        indicatorEl.style.color = 'var(--accent)';
+      } else {
+        indicatorEl.textContent = 'Trade Progress: Idle';
+        indicatorEl.style.color = 'var(--muted)';
+      }
+    }
+
+    function refreshTradeProgressIndicator(detail = '') {
+      const active = (activeTradeOps > 0) || autoDiffersRunning || autoStrongInProgress || lazyModeRunning;
+      setTradeProgressIndicator(active, detail);
+    }
+
+    function getErrorMessage(err) {
+      if(!err) return 'Unknown error';
+      if(typeof err === 'string') return err;
+      if(err.message) return err.message;
+      if(Array.isArray(err.detail) && err.detail.length > 0) {
+        const first = err.detail[0];
+        if(first.msg) return first.msg;
+      }
+      if(typeof err.detail === 'string') return err.detail;
+      return JSON.stringify(err);
+    }
+
+    function updateAdaptiveModePanel(indicatorData) {
+      const stateEl = document.getElementById('adaptiveState');
+      const sampleWinEl = document.getElementById('adaptiveSampleWin');
+      const pnlEl = document.getElementById('adaptivePnlPerTrade');
+      const profileEl = document.getElementById('adaptiveProfile');
+      const shiftsEl = document.getElementById('adaptiveShifts');
+      const thresholdsEl = document.getElementById('adaptiveThresholds');
+      const reasonEl = document.getElementById('adaptiveReason');
+      if(!stateEl || !sampleWinEl || !pnlEl || !profileEl || !shiftsEl || !thresholdsEl || !reasonEl) return;
+
+      const adaptive = indicatorData?.adaptive_tuning;
+      if(!adaptive) {
+        stateEl.textContent = '--';
+        sampleWinEl.textContent = '--';
+        pnlEl.textContent = '--';
+        profileEl.textContent = '--';
+        shiftsEl.textContent = '--';
+        thresholdsEl.textContent = '--';
+        reasonEl.textContent = '--';
+        return;
+      }
+
+      const enabled = Boolean(adaptive.enabled);
+      const applied = Boolean(adaptive.applied);
+      const sample = Number(adaptive.sample || 0);
+      const winRate = Number(adaptive.win_rate || 0);
+      const pnlPerTrade = Number(adaptive.pnl_per_trade || 0);
+      const entryShift = Number(indicatorData?.adaptive_entry_shift ?? adaptive.entry_shift ?? 0);
+      const domShift = Number(indicatorData?.adaptive_dominance_shift ?? adaptive.dominance_shift ?? 0);
+      const confOffset = Number(indicatorData?.adaptive_confidence_offset ?? adaptive.confidence_offset ?? 0);
+      const qualityGate = indicatorData?.quality_gate || {};
+      const profile = String(qualityGate.profile || indicatorData?.intelligence_profile || 'unknown').toUpperCase();
+      const rq = Number(qualityGate.required_data_quality ?? 0) * 100;
+      const rs = Number(qualityGate.required_stability ?? 0);
+      const rt = Number(qualityGate.required_trend_consistency ?? 0);
+      const rv = Number(qualityGate.max_volatility_bps ?? 0);
+
+      stateEl.textContent = !enabled ? 'OFF' : (applied ? 'ACTIVE' : 'WARMING');
+      stateEl.style.color = !enabled ? 'var(--muted)' : (applied ? 'var(--success)' : 'var(--warning)');
+      sampleWinEl.textContent = `${sample} / ${winRate.toFixed(2)}%`;
+      pnlEl.textContent = `${pnlPerTrade >= 0 ? '+' : ''}${pnlPerTrade.toFixed(4)}`;
+      pnlEl.style.color = pnlPerTrade >= 0 ? 'var(--success)' : 'var(--danger)';
+      profileEl.textContent = profile;
+      profileEl.style.color = profile === 'ELITE' ? 'var(--success)' : 'var(--accent)';
+      shiftsEl.textContent = `${entryShift >= 0 ? '+' : ''}${entryShift.toFixed(2)} / ${domShift >= 0 ? '+' : ''}${domShift.toFixed(2)} / ${confOffset >= 0 ? '+' : ''}${confOffset.toFixed(2)}`;
+      thresholdsEl.textContent = `DQ ${rq.toFixed(1)}% • ST ${rs.toFixed(1)} • TR ${rt.toFixed(3)} • VOL ≤ ${rv.toFixed(1)}`;
+      reasonEl.textContent = adaptive.reason || '--';
+    }
+
+    function isLazyExpectedSkipError(message) {
+      const msg = String(message || '').toLowerCase();
+      return msg.includes('dominance gate blocked entry')
+        || msg.includes('risk guard blocked entry')
+        || msg.includes('entry blocked: confidence')
+        || msg.includes('intelligence quality gate blocked entry')
+        || msg.includes('blocked by intelligence quality gate')
+        || msg.includes('burst blocked by dominance gate')
+        || msg.includes('burst blocked:');
+    }
+
+    function setDerivConnectionStatus(connected, count = 0) {
+      const statusEl = document.getElementById('derivConnectionStatus');
+      if(!statusEl) return;
+      if(connected) {
+        statusEl.textContent = `Connection Status: Connected (${count} token${count === 1 ? '' : 's'})`;
+        statusEl.style.color = 'var(--success)';
+      } else {
+        statusEl.textContent = 'Connection Status: Disconnected';
+        statusEl.style.color = 'var(--muted)';
+      }
+    }
+
+    function setTransferProfitStatus(text, color = 'var(--muted)') {
+      const statusEl = document.getElementById('transferProfitStatus');
+      if(!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.style.color = color;
+    }
+
+    function setUsdDerivTransferStatus(text, color = 'var(--muted)') {
+      const statusEl = document.getElementById('usdDerivTransferStatus');
+      if(!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.style.color = color;
+    }
+
+    function setCryptoWithdrawalStatus(text, color = 'var(--muted)') {
+      const statusEl = document.getElementById('cryptoWithdrawalStatus');
+      if(!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.style.color = color;
+    }
+
+    function setCryptoEngineStatusText(text, color = 'var(--muted)') {
+      const statusEl = document.getElementById('cryptoEngineStatus');
+      if(!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.style.color = color;
+    }
+
+     function setDerivTransferPolicyBanner(mirrorOnlyEnabled) {
+       const banner = document.getElementById('derivTransferPolicyBanner');
+       const usdToDerivBtn = document.getElementById('usdToDerivBtn');
+       const derivToUsdBtn = document.getElementById('derivToUsdBtn');
+       if(!banner || !usdToDerivBtn || !derivToUsdBtn) return;
+
+       if(mirrorOnlyEnabled) {
+         banner.textContent = 'Mirror-only transfer mode is ON: API transfer buttons update local mirror ledger and may not reflect broker-side instantly.';
+         banner.style.color = 'var(--warning)';
+         usdToDerivBtn.disabled = false;
+         derivToUsdBtn.disabled = false;
+       } else {
+         banner.textContent = 'Broker-truth mode is ON: move funds on Deriv platform first, then click Sync Deriv Mirror.';
+         banner.style.color = 'var(--success)';
+         usdToDerivBtn.disabled = true;
+         derivToUsdBtn.disabled = true;
+       }
+     }
+
+    function setDerivWalletName(name) {
+      const walletEl = document.getElementById('derivWalletName');
+      if(!walletEl) return;
+      walletEl.textContent = `Connected Wallet: ${name || '--'}`;
+      walletEl.style.color = name ? 'var(--success)' : 'var(--muted)';
+    }
+
+    function setDerivComplianceBadge(text, color = 'var(--muted)') {
+      const el = document.getElementById('derivComplianceBadge');
+      if(!el) return;
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    async function refreshDerivComplianceStatus(forceRefresh = false) {
+      if(!token) {
+        setDerivComplianceBadge('Deriv Compliance: Not signed in', 'var(--muted)');
+        return;
+      }
+      try {
+        const q = forceRefresh ? '?force_refresh=true' : '';
+        const res = await API(`/api/wallets/deriv-compliance-status${q}`, { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'deriv-compliance' });
+        const compliant = Boolean(res.compliant);
+        const connected = Boolean(res.deriv_connected);
+        const liveBalance = res.deriv_live_balance;
+        if(compliant) {
+          setDerivComplianceBadge(`Deriv Compliance: PASS${connected ? ` • Live $${Number(liveBalance || 0).toFixed(2)}` : ''}`, 'var(--success)');
+        } else {
+          const firstIssue = Array.isArray(res.issues) && res.issues.length ? String(res.issues[0]) : 'requirements not met';
+          setDerivComplianceBadge(`Deriv Compliance: CHECK • ${firstIssue}`, 'var(--warning)');
+        }
+      } catch(e) {
+        setDerivComplianceBadge('Deriv Compliance: Unavailable', 'var(--muted)');
+      }
+    }
+
+    function setShieldStatus(text, color = 'var(--muted)') {
+      const statusEl = document.getElementById('shieldStatus');
+      if(!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.style.color = color;
+    }
+
     // ============================================================================
     // Global State
     // ============================================================================
     let token = localStorage.getItem('alfa_token') || null;
     let currentUser = null;
+    let currentTradingMode = 'simulation';
+    let realTurboExecutionEnabled = localStorage.getItem('real_turbo_execution_enabled') === '1';
+    let shadowFallbackEnabled = false;
+    const dominanceGuardStored = localStorage.getItem('dominance_guard_enabled');
+    let dominanceGuardEnabled = dominanceGuardStored === null ? true : dominanceGuardStored === '1';
+    let currentIndicatorSignal = 'WAIT';
+    let currentIndicatorConfidence = 0;
+    let gatewayEnforcementEnabled = localStorage.getItem('gateway_enforcement_enabled') === '1';
+    let autoStrongEnabled = localStorage.getItem('auto_strong_enabled') === '1';
+    let autoStrongInProgress = false;
+    let autoStrongWasActive = false;
+    let lazyModeEnabled = localStorage.getItem('lazy_mode_enabled') === '1';
+    let lazyModeRunning = false;
+    let lazyModeHandle = null;
+    let lazyStartBalance = null;
+    let lazyPeakBalance = null;
+    let lazyCurrentStake = null;
+    let lazyConsecutiveLosses = 0;
+    let lazyConsecutiveWins = 0;
+    let lazyLastKnownBalance = null;
+    let lazyLastBalanceAt = 0;
+    let kingIntelligenceEnabled = localStorage.getItem('king_intelligence_enabled') === '1';
+    let autoDiffersEnabled = localStorage.getItem('auto_differs_enabled') === '1';
+    let autoDiffersHandle = null;
+    let autoDiffersRunning = false;
+    let dashboardRefreshHandle = null;
+    let dashboardRefreshing = false;
+    let indicatorRefreshing = false;
+    let historyRefreshing = false;
+    let ticksRefreshing = false;
+    let tokensRefreshing = false;
+    let transferHistoryRefreshing = false;
+    let learningRefreshing = false;
+    let aiDiagnosticsRefreshing = false;
+      let mirrorOnlyDerivTransfersEnabled = false;
+    let cryptoEngineReady = false;
+    const tradeButtonMap = {
+      manual: ['tradeActionManualWrap'],
+      sequence: ['tradeActionSequenceWrap'],
+      autoDiffers: ['tradeActionAutoDiffersWrap', 'autoDiffersStatus'],
+      autoStrong: ['tradeActionAutoStrongWrap'],
+      lazyMode: ['tradeActionLazyWrap'],
+      burst: ['burstPanel']
+    };
+    let lastHistoryFingerprint = '';
+    const actionLocks = new Set();
+    let activeTradeOps = 0;
+    let lastTradeOpAt = 0;
+    let lastHistoryRefreshAt = 0;
+    let lastTokensRefreshAt = 0;
+    let lastTransferHistoryRefreshAt = 0;
+    let lastLearningRefreshAt = 0;
+    let lastAiDiagnosticsRefreshAt = 0;
+    let lastQuickAnalysisAt = 0;
+    let quickAnalysisCache = null;
+    const REAL_MODE_AUTO_DIFFERS_INTERVAL_MS = 5000;
+    const REAL_MODE_TURBO_AUTO_DIFFERS_INTERVAL_MS = 3000;
+
+    function inTradeCriticalWindow() {
+      const windowMs = activePollProfile?.tradeWindowMs || 1800;
+      return activeTradeOps > 0 || (Date.now() - lastTradeOpAt) < windowMs;
+    }
+
+    function isRealModeActive() {
+      return (currentTradingMode || 'simulation') === 'real';
+    }
+
+    function isRealTurboExecutionActive() {
+      return isRealModeActive() && realTurboExecutionEnabled;
+    }
+
+    function getAutoDiffersIntervalMs() {
+      if(!isRealModeActive()) return 10000;
+      return isRealTurboExecutionActive() ? REAL_MODE_TURBO_AUTO_DIFFERS_INTERVAL_MS : REAL_MODE_AUTO_DIFFERS_INTERVAL_MS;
+    }
+
+    function getLazyModeIntervalMs() {
+      if(!isRealModeActive()) return 1800;
+      return isRealTurboExecutionActive() ? 1200 : 1500;
+    }
+
+    function getLazyBalanceRefreshMs() {
+      if(!isRealModeActive()) return 2400;
+      return isRealTurboExecutionActive() ? 1200 : 1800;
+    }
+
+    function getRealTradeTimeoutMs() {
+      return isRealTurboExecutionActive() ? 15000 : 22000;
+    }
+
+    function getRealBulkTimeoutMs(action) {
+      if(isRealTurboExecutionActive()) {
+        return action === 'ai_burst' ? 60000 : 35000;
+      }
+      return action === 'ai_burst' ? 70000 : 45000;
+    }
+
+    function updateRealTurboExecutionUI() {
+      const btn = document.getElementById('realTurboExecutionToggle');
+      const status = document.getElementById('realTurboExecutionStatus');
+      const badge = document.getElementById('realTurboBadge');
+      if(btn) {
+        if(realTurboExecutionEnabled) {
+          btn.textContent = 'Real Turbo Execution: ON';
+          btn.classList.remove('btn-secondary');
+          btn.classList.add('btn-primary');
+        } else {
+          btn.textContent = 'Real Turbo Execution: OFF';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+        }
+      }
+      if(status) {
+        if(!isRealModeActive()) {
+          status.textContent = 'Turbo is armed, activates automatically in real mode only.';
+        } else {
+          status.textContent = realTurboExecutionEnabled
+            ? 'Turbo active: shortest timeouts and fastest auto-execution cadence.'
+            : 'Normal real-mode speed profile.';
+        }
+      }
+      if(badge) {
+        if(!isRealModeActive()) {
+          badge.textContent = realTurboExecutionEnabled ? '⚡ Real Turbo: ARMED (waiting for real mode)' : '⚡ Real Turbo: OFF';
+          badge.style.color = realTurboExecutionEnabled ? 'var(--accent)' : 'var(--muted)';
+        } else {
+          badge.textContent = realTurboExecutionEnabled ? '⚡ Real Turbo: ACTIVE' : '⚡ Real Turbo: OFF';
+          badge.style.color = realTurboExecutionEnabled ? 'var(--success)' : 'var(--muted)';
+        }
+      }
+    }
 
     // ============================================================================
     // DOM Elements
     // ============================================================================
-    const usernameInput = document.getElementById('username');
-    const passwordInput = document.getElementById('password');
-    const loginBtn = document.getElementById('loginBtn');
-    const signupBtn = document.getElementById('signupBtn');
-    const alfaCodeInput = document.getElementById('alfaCode');
-    const alfaLoginBtn = document.getElementById('alfaLoginBtn');
+    const authPageBtn = document.getElementById('authPageBtn');
     const logoutBtn = document.getElementById('logoutBtn');
     const userInfo = document.getElementById('userInfo');
-    const authSection = document.getElementById('authSection');
-    const loginTab = document.getElementById('loginTab');
-    const alfaTab = document.getElementById('alfaTab');
-    const loginForm = document.getElementById('loginForm');
-    const alfaForm = document.getElementById('alfaForm');
-
-    // ============================================================================
-    // Tab Switching
-    // ============================================================================
-    loginTab.addEventListener('click', () => {
-      loginTab.classList.add('active');
-      alfaTab.classList.remove('active');
-      loginForm.classList.add('active');
-      alfaForm.classList.remove('active');
-    });
-
-    alfaTab.addEventListener('click', () => {
-      alfaTab.classList.add('active');
-      loginTab.classList.remove('active');
-      alfaForm.classList.add('active');
-      loginForm.classList.remove('active');
-    });
+    const autoStrongCountInput = document.getElementById('autoStrongCount');
+    const autoStrongToggleBtn = document.getElementById('autoStrongToggleBtn');
+    const autoStrongStatus = document.getElementById('autoStrongStatus');
+    const lazyTargetProfitInput = document.getElementById('lazyTargetProfit');
+    const lazyTradeAmountInput = document.getElementById('lazyTradeAmount');
+    const lazyMinConfidenceInput = document.getElementById('lazyMinConfidence');
+    const lazySessionStopLossInput = document.getElementById('lazySessionStopLoss');
+    const lazyMaxDrawdownInput = document.getElementById('lazyMaxDrawdown');
+    const lazyMaxLossStreakInput = document.getElementById('lazyMaxLossStreak');
+    const lazyWinStepPctInput = document.getElementById('lazyWinStepPct');
+    const lazyMaxStakeInput = document.getElementById('lazyMaxStake');
+    const lazyToggleBtn = document.getElementById('lazyToggleBtn');
 
     // ============================================================================
     // Authentication
@@ -269,7 +888,6 @@
       currentUser = user;
       token = localStorage.getItem('alfa_token');
       userInfo.style.display = 'flex';
-      authSection.style.display = 'none';
       document.getElementById('currentUser').textContent = user.username;
       await refreshDashboard();
     }
@@ -278,153 +896,756 @@
       token = null;
       currentUser = null;
       localStorage.removeItem('alfa_token');
-      userInfo.style.display = 'none';
-      authSection.style.display = 'block';
-      usernameInput.value = '';
-      passwordInput.value = '';
-      alfaCodeInput.value = '';
-      document.getElementById('balance').textContent = '$0.00';
-      document.getElementById('totalTrades').textContent = '0';
-      document.getElementById('winRate').textContent = '—';
-      document.getElementById('totalProfit').textContent = '$0.00';
+      window.location.href = '/auth';
     }
 
-    loginBtn.addEventListener('click', async () => {
-      const u = usernameInput.value.trim();
-      const p = passwordInput.value;
-      if(!u || !p) { alert('Enter username and password'); return; }
-      try {
-        const res = await fetch('/token', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-          body: `username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`
-        });
-        const data = await res.json();
-        if(res.ok) {
-          token = data.access_token;
-          localStorage.setItem('alfa_token', token);
-          const meRes = await API('/users/me');
-          authenticate(meRes);
-          alert('Signed in as ' + u);
-        } else {
-          alert('Invalid credentials');
-        }
-      } catch(e) { alert('Login failed: ' + e.message); }
-    });
-
-    signupBtn.addEventListener('click', async () => {
-      const u = usernameInput.value.trim();
-      const p = passwordInput.value;
-      if(!u || !p) { alert('Enter username and password'); return; }
-      try {
-        const res = await fetch('/token', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-          body: `username=${encodeURIComponent(u)}&password=${encodeURIComponent(p)}`
-        });
-        if(res.status === 400) {
-          // Try signup first via direct trade API with new user
-          alert('User already exists or signup failed');
-        } else {
-          const data = await res.json();
-          if(res.ok) {
-            token = data.access_token;
-            localStorage.setItem('alfa_token', token);
-            const meRes = await API('/users/me');
-            authenticate(meRes);
-            alert('Account created and signed in!');
-          }
-        }
-      } catch(e) { alert('Signup failed: ' + e.message); }
-    });
-
-    alfaLoginBtn.addEventListener('click', async () => {
-      const code = alfaCodeInput.value.trim();
-      if(!code) { alert('Enter ALFA code'); return; }
-      try {
-        const res = await fetch('/token/alfa', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({code})
-        });
-        const data = await res.json();
-        if(res.ok) {
-          token = data.access_token;
-          localStorage.setItem('alfa_token', token);
-          authenticate({username: 'ALFA_MASTER', role: 'admin'});
-          alert('🔓 ALFA MASTER ACCESS GRANTED');
-        } else {
-          alert('Invalid ALFA code');
-        }
-      } catch(e) { alert('ALFA login failed: ' + e.message); }
+    authPageBtn.addEventListener('click', () => {
+      window.location.href = '/auth';
     });
 
     logoutBtn.addEventListener('click', () => {
       signOut();
-      alert('Signed out');
     });
+
+    function clampAutoStrongCount(value) {
+      const parsed = parseInt(value, 10);
+      if(Number.isNaN(parsed)) return 1;
+      return Math.max(1, Math.min(10, parsed));
+    }
+
+    function setAutoStrongStatus(text, color = 'var(--muted)') {
+      if(!autoStrongStatus) return;
+      autoStrongStatus.textContent = text;
+      autoStrongStatus.style.color = color;
+    }
+
+    function updateAutoStrongToggleUI() {
+      if(!autoStrongToggleBtn) return;
+      if(autoStrongEnabled) {
+        autoStrongToggleBtn.textContent = 'Auto Strong Entry: ON';
+        autoStrongToggleBtn.classList.remove('btn-secondary');
+        autoStrongToggleBtn.classList.add('btn-primary');
+      } else {
+        autoStrongToggleBtn.textContent = 'Auto Strong Entry: OFF';
+        autoStrongToggleBtn.classList.remove('btn-primary');
+        autoStrongToggleBtn.classList.add('btn-secondary');
+      }
+    }
+
+    function setLazyStatus(text, color = 'var(--muted)') {
+      const el = document.getElementById('lazyStatus');
+      if(!el) return;
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    function updateLazyToggleUI() {
+      if(!lazyToggleBtn) return;
+      if(lazyModeEnabled) {
+        lazyToggleBtn.textContent = 'Lazy Millionaire: ON';
+        lazyToggleBtn.classList.remove('btn-secondary');
+        lazyToggleBtn.classList.add('btn-primary');
+      } else {
+        lazyToggleBtn.textContent = 'Lazy Millionaire: OFF';
+        lazyToggleBtn.classList.remove('btn-primary');
+        lazyToggleBtn.classList.add('btn-secondary');
+      }
+    }
+
+    function getLazyTargetProfit() {
+      const val = Number(lazyTargetProfitInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(1, val) : 20;
+    }
+
+    function getLazyTradeAmount() {
+      const val = Number(lazyTradeAmountInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(0.35, val) : 1;
+    }
+
+    function getLazyMinConfidence() {
+      const val = Number(lazyMinConfidenceInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(70, Math.min(99, val)) : 80;
+    }
+
+    function getLazySessionStopLoss() {
+      const val = Number(lazySessionStopLossInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(1, val) : 10;
+    }
+
+    function getLazyMaxDrawdown() {
+      const val = Number(lazyMaxDrawdownInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(1, val) : 10;
+    }
+
+    function getLazyMaxLossStreak() {
+      const val = Number(lazyMaxLossStreakInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(1, Math.min(10, Math.floor(val))) : 3;
+    }
+
+    function getLazyWinStepPct() {
+      const val = Number(lazyWinStepPctInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(1, Math.min(100, val)) : 10;
+    }
+
+    function getLazyMaxStake() {
+      const val = Number(lazyMaxStakeInput?.value || 0);
+      return Number.isFinite(val) ? Math.max(0.35, val) : 5;
+    }
+
+    function getSelectedStrategyToggles() {
+      return Array.from(document.querySelectorAll('.strategy-toggle:checked')).map(el => el.value);
+    }
+
+    function updateKingIntelligenceUI() {
+      const btn = document.getElementById('kingIntelligenceToggle');
+      if(!btn) return;
+      btn.textContent = kingIntelligenceEnabled ? 'King Intelligence: ON' : 'King Intelligence: OFF';
+      btn.classList.toggle('btn-primary', kingIntelligenceEnabled);
+      btn.classList.toggle('btn-secondary', !kingIntelligenceEnabled);
+    }
+
+    function isSimProfitBudgetEnabled() {
+      return !!gatewayEnforcementEnabled;
+    }
+
+    function isShadowFallbackEnabled() {
+      return false;
+    }
+
+    function isDominanceGuardEnabled() {
+      return !!dominanceGuardEnabled;
+    }
+
+    function isAutoSizeToLiveBalanceEnabled() {
+      return true;
+    }
+
+    function updateShadowFallbackUI() {
+      const btn = document.getElementById('shadowFallbackToggle');
+      const status = document.getElementById('shadowFallbackStatus');
+      if(btn) {
+        if(shadowFallbackEnabled) {
+          btn.textContent = 'Shadow Fallback: ON';
+          btn.classList.remove('btn-secondary');
+          btn.classList.add('btn-primary');
+        } else {
+          btn.textContent = 'Shadow Fallback: OFF';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+        }
+      }
+      if(status) {
+        status.textContent = shadowFallbackEnabled
+          ? 'Live failures can continue in transparent shadow-paper mode.'
+          : 'Live failures will stop the trade instead of using shadow fallback.';
+      }
+    }
+
+    function updateDominanceGuardUI() {
+      const btn = document.getElementById('dominanceGuardToggle');
+      const status = document.getElementById('dominanceGuardStatus');
+      if(btn) {
+        if(dominanceGuardEnabled) {
+          btn.textContent = 'Wins/Profits First: ON';
+          btn.classList.remove('btn-secondary');
+          btn.classList.add('btn-primary');
+        } else {
+          btn.textContent = 'Wins/Profits First: OFF';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+        }
+      }
+      if(status) {
+        status.textContent = dominanceGuardEnabled
+          ? 'Dominance guard active: only high-probability setups are allowed.'
+          : 'Dominance guard disabled: broader entry opportunities are allowed.';
+      }
+    }
+
+    function updateGatewayEnforcementUI() {
+      const btn = document.getElementById('gatewayToggleBtn');
+      const status = document.getElementById('gatewayStatus');
+      if(btn) {
+        if(gatewayEnforcementEnabled) {
+          btn.textContent = 'Gateway Enforcement: ON';
+          btn.classList.remove('btn-secondary');
+          btn.classList.add('btn-primary');
+        } else {
+          btn.textContent = 'Gateway Enforcement: OFF';
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-secondary');
+        }
+      }
+      if(status) {
+        status.textContent = gatewayEnforcementEnabled
+          ? 'Shield mode active: losses are charged from simulation profit budget.'
+          : 'Regular mode: no simulation shield enforcement.';
+      }
+    }
+
+    function setAutoDiffersStatus(text, color = 'var(--muted)') {
+      const statusEl = document.getElementById('autoDiffersStatus');
+      if(!statusEl) return;
+      statusEl.textContent = text;
+      statusEl.style.color = color;
+    }
+
+    function updatePerfModeUI() {
+      const select = document.getElementById('perfMode');
+      const status = document.getElementById('perfModeStatus');
+      if(select) select.value = activePollProfileKey;
+      if(status) {
+        const title = activePollProfileKey === 'turbo' ? 'Turbo' : (activePollProfileKey === 'fast' ? 'Fast' : 'Smooth');
+        status.textContent = `Mode: ${title}`;
+      }
+    }
+
+    function showTradePopup(message, success = true) {
+      const pop = document.createElement('div');
+      pop.className = 'trade-popup ' + (success ? 'success' : 'danger');
+      pop.textContent = message;
+      document.body.appendChild(pop);
+      setTimeout(() => {
+        pop.classList.add('show');
+      }, 20);
+      setTimeout(() => {
+        pop.classList.remove('show');
+        setTimeout(() => pop.remove(), 220);
+      }, 2800);
+    }
+
+    function scheduleDashboardRefresh(delayMs = 120) {
+      if(dashboardRefreshHandle) clearTimeout(dashboardRefreshHandle);
+      dashboardRefreshHandle = setTimeout(() => {
+        dashboardRefreshHandle = null;
+        refreshDashboard();
+      }, Math.max(0, delayMs));
+    }
+
+    async function runLockedAction(lockKey, btn, busyText, fn) {
+      if(actionLocks.has(lockKey)) return;
+      actionLocks.add(lockKey);
+      const isTradeLock = lockKey.includes('trade') || lockKey.includes('burst') || lockKey.includes('sequence') || lockKey.includes('auto-differs');
+      if(isTradeLock) activeTradeOps += 1;
+      refreshTradeProgressIndicator(isTradeLock ? busyText : '');
+      setButtonBusy(btn, true, busyText);
+      try {
+        await fn();
+      } finally {
+        setButtonBusy(btn, false);
+        actionLocks.delete(lockKey);
+        if(isTradeLock) {
+          activeTradeOps = Math.max(0, activeTradeOps - 1);
+          lastTradeOpAt = Date.now();
+        }
+        refreshTradeProgressIndicator();
+      }
+    }
+
+    async function executeAutoStrongEntry() {
+      if(autoStrongInProgress || !token || !autoStrongEnabled) return;
+
+      const count = clampAutoStrongCount(autoStrongCountInput.value);
+      const symbol = document.getElementById('symbol').value;
+      const amount = parseFloat(document.getElementById('tradeAmount').value);
+      const strategy = document.getElementById('strategy').value;
+
+      autoStrongInProgress = true;
+      refreshTradeProgressIndicator('Auto Strong Entry');
+      setAutoStrongStatus(`STRONG ENTRY detected. Executing ${count} auto trade(s)...`, 'var(--accent)');
+
+      try {
+        const timeoutMs = Math.min(420000, Math.max(120000, 20000 + (count * 7000)));
+        const finalTimeoutMs = isRealModeActive() ? Math.min(timeoutMs, isRealTurboExecutionActive() ? 60000 : 90000) : timeoutMs;
+        const res = await API('/api/custom-ai-burst', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({count, symbol, amount, strategy, shadow_fallback_enabled: isShadowFallbackEnabled(), dominance_guard_enabled: isDominanceGuardEnabled(), auto_size_to_live_balance: isAutoSizeToLiveBalanceEnabled()}),
+          timeoutMs: finalTimeoutMs
+        });
+        const autoSizeSuffix = getAutoSizeStatusSuffix(res);
+        setAutoStrongStatus(`Auto execution complete: ${res.total_trades}/${res.requested_trades} trades | Profit: $${res.total_profit.toFixed(2)}`, 'var(--success)');
+        setLiveRequestStatus(`Status: Auto Strong complete | Trades ${res.total_trades}/${res.requested_trades} | Profit $${Number(res.total_profit || 0).toFixed(2)}${autoSizeSuffix}`);
+        showTradePopup(`Auto Strong complete • Profit $${Number(res.total_profit || 0).toFixed(2)}${getAutoSizePopupSuffix(res)}`, true);
+        scheduleDashboardRefresh();
+      } catch(e) {
+        setAutoStrongStatus('Auto execution failed: ' + getErrorMessage(e), 'var(--danger)');
+      } finally {
+        autoStrongInProgress = false;
+        refreshTradeProgressIndicator();
+      }
+    }
+
+    function maybeTriggerAutoStrongEntry() {
+      if(!autoStrongEnabled || !token || autoStrongInProgress) return;
+      if(currentIndicatorSignal === 'STRONG_ENTRY') {
+        if(!autoStrongWasActive) {
+          autoStrongWasActive = true;
+          executeAutoStrongEntry();
+        }
+      } else {
+        autoStrongWasActive = false;
+      }
+    }
 
     // ============================================================================
     // Dashboard Updates
     // ============================================================================
     async function refreshDashboard() {
-      if(!token) return;
+      if(!token || dashboardRefreshing) return;
+      dashboardRefreshing = true;
       try {
-        const stats = await API('/api/trades/stats');
+        const stats = await API('/api/trades/stats', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'stats' });
         document.getElementById('totalTrades').textContent = stats.total_trades;
         document.getElementById('winRate').textContent = stats.win_rate.toFixed(2) + '%';
         document.getElementById('totalProfit').textContent = '$' + stats.total_profit.toFixed(2);
         try {
-          const bal = await API('/api/balance');
-          document.getElementById('balance').textContent = '$' + parseFloat(bal.balance).toFixed(2);
+          const bal = await API('/api/balance', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'balance' });
+          currentTradingMode = (bal.mode || 'simulation');
+          updateRealTurboExecutionUI();
+          const displayBalance = Number(bal.display_balance ?? bal.balance ?? 0);
+          document.getElementById('balance').textContent = '$' + displayBalance.toFixed(2);
+          const modeText = (bal.mode || 'simulation').toUpperCase();
+          const sourceText = (bal.source || 'local').replaceAll('_', ' ');
+          const hasLocal = bal.real_balance_local !== undefined && bal.real_balance_local !== null;
+          const usdLiveBalance = Number(bal.usd_live_balance ?? bal.real_balance_local ?? displayBalance);
+          const derivLiveBalance = bal.deriv_live_balance === null || bal.deriv_live_balance === undefined ? null : Number(bal.deriv_live_balance);
+          const derivMirrorBalance = Number(bal.deriv_mirror_balance ?? 0);
+          mirrorOnlyDerivTransfersEnabled = Boolean(bal.mirror_only_deriv_transfers_enabled);
+          setDerivTransferPolicyBanner(mirrorOnlyDerivTransfersEnabled);
+          if((bal.mode || 'simulation') === 'real' && hasLocal && sourceText.includes('deriv')) {
+            document.getElementById('balanceMeta').textContent = `${modeText} funds • real wallet (live feed connected)`;
+          } else if((bal.mode || 'simulation') === 'real') {
+            const derivText = derivLiveBalance === null ? '--' : derivLiveBalance.toFixed(2);
+            document.getElementById('balanceMeta').textContent = `${modeText} funds • USD Live $${usdLiveBalance.toFixed(2)} | Deriv Live $${derivText} | Deriv Mirror $${derivMirrorBalance.toFixed(2)}`;
+          } else {
+            document.getElementById('balanceMeta').textContent = `${modeText} funds • ${sourceText}`;
+          }
+          const transferableProfit = Number(bal.transferable_profit || 0);
+          const transferBtn = document.getElementById('transferProfitBtn');
+          if(transferBtn) transferBtn.disabled = transferableProfit <= 0;
+          setTransferProfitStatus(`Transferable simulation profit: $${transferableProfit.toFixed(2)}`, transferableProfit > 0 ? 'var(--success)' : 'var(--muted)');
+          try {
+            const shield = await API('/api/wallets/shield-status', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'shield-status' });
+            const pending = Number(shield.pending_contracts || 0);
+            const pendingRisk = Number(shield.pending_shield_risk_estimate || 0).toFixed(2);
+            const charged = Number(shield.shield_losses_charged_total || 0).toFixed(2);
+            const label = `Shield: pending ${pending} (est $${pendingRisk}) | charged $${charged}`;
+            setShieldStatus(label, pending > 0 ? 'var(--accent)' : 'var(--muted)');
+          } catch(_) {
+            setShieldStatus('Shield status unavailable.');
+          }
         } catch(e) {
+          currentTradingMode = 'simulation';
+          updateRealTurboExecutionUI();
+          mirrorOnlyDerivTransfersEnabled = false;
+          setDerivTransferPolicyBanner(mirrorOnlyDerivTransfersEnabled);
           document.getElementById('balance').textContent = '$0.00';
+          document.getElementById('balanceMeta').textContent = 'Account Balance';
+          setTransferProfitStatus('Transferable simulation profit: $0.00');
+          setShieldStatus('Shield status unavailable.');
         }
-        await refreshHistory();
+        if(!inTradeCriticalWindow()) {
+          refreshIndicator();
+          refreshTickPanels();
+        }
+        const now = Date.now();
+        if(now - lastHistoryRefreshAt >= activePollProfile.historyMs) {
+          refreshHistory();
+        }
+        if(now - lastTokensRefreshAt >= activePollProfile.tokensMs) {
+          refreshTokens();
+        }
+        if(now - lastTransferHistoryRefreshAt >= activePollProfile.tokensMs) {
+          refreshTransferHistory();
+          refreshUsdDerivTransferHistory();
+          refreshCryptoWithdrawalHistory();
+          refreshCryptoEngineStatus();
+        }
+        if(now - lastLearningRefreshAt >= activePollProfile.historyMs) {
+          refreshLearningStats();
+        }
+        if(now - lastAiDiagnosticsRefreshAt >= activePollProfile.historyMs) {
+          refreshAiDiagnostics();
+        }
       } catch(e) { console.error('Dashboard refresh failed:', e); }
+      finally { dashboardRefreshing = false; }
+    }
+
+    async function refreshIndicator() {
+      if(!token || indicatorRefreshing) return;
+      indicatorRefreshing = true;
+      const symbol = document.getElementById('symbol').value;
+      const strategy = document.getElementById('strategy').value;
+      const contractType = document.getElementById('tradeType').value;
+      const duration = Math.max(1, Math.min(20, parseInt(document.getElementById('tickDuration').value || '3', 10)));
+      try {
+        const data = await API(`/api/indicator?symbol=${encodeURIComponent(symbol)}&strategy=${encodeURIComponent(strategy)}&contract_type=${encodeURIComponent(contractType)}&duration=${encodeURIComponent(duration)}`, {
+          timeoutMs: POLL_TIMEOUT_MS,
+          cancelKey: 'indicator'
+        });
+        const confidence = Math.max(0, Math.min(100, parseFloat(data.confidence || 0)));
+        const bar = document.getElementById('indicatorBar');
+        const signal = document.getElementById('indicatorSignal');
+        const manualBtn = document.getElementById('manualTradeBtn');
+        const learningInline = document.getElementById('indicatorLearningInline');
+        document.getElementById('indicatorConfidence').textContent = confidence.toFixed(2) + '%';
+        document.getElementById('indicatorProjected').textContent = parseFloat(data.projected_accuracy || confidence).toFixed(2) + '%';
+        document.getElementById('indicatorRegimeRisk').textContent = `${data.regime || '--'} / ${data.risk_band || '--'}`;
+        document.getElementById('indicatorTiming').textContent = data.timing || '--';
+        document.getElementById('indicatorAction').textContent = data.action || '--';
+        const notes = Array.isArray(data.ai_notes) ? data.ai_notes.slice(0, 2).join(' • ') : '--';
+        document.getElementById('indicatorAiNotes').textContent = notes || '--';
+        updateAdaptiveModePanel(data);
+        if(learningInline) {
+          const base = Number(data.confidence_before_learning ?? data.base_confidence ?? confidence);
+          const adjust = Number(data.learning_adjustment ?? 0);
+          const arrow = adjust > 0.01 ? '▲' : (adjust < -0.01 ? '▼' : '•');
+          const adjText = adjust >= 0 ? `+${adjust.toFixed(2)}` : adjust.toFixed(2);
+          learningInline.textContent = `${base.toFixed(2)}% / ${arrow} ${adjText}`;
+          learningInline.classList.remove('learning-adjust-positive', 'learning-adjust-negative', 'learning-adjust-neutral');
+          if(adjust > 0.01) {
+            learningInline.classList.add('learning-adjust-positive');
+          } else if(adjust < -0.01) {
+            learningInline.classList.add('learning-adjust-negative');
+          } else {
+            learningInline.classList.add('learning-adjust-neutral');
+          }
+        }
+        signal.textContent = data.signal || 'WAIT';
+        currentIndicatorSignal = data.signal || 'WAIT';
+        currentIndicatorConfidence = confidence;
+        bar.style.width = confidence + '%';
+
+        const allowManual = currentIndicatorSignal === 'ENTRY' || currentIndicatorSignal === 'STRONG_ENTRY';
+        manualBtn.disabled = false;
+        if(allowManual) {
+          manualBtn.title = '';
+        } else {
+          manualBtn.title = 'Low confidence: manual execution will require confirmation';
+        }
+
+        if(confidence >= 80) {
+          bar.style.background = '#10b981';
+          signal.style.background = 'rgba(16,185,129,.2)';
+          signal.style.color = '#10b981';
+        } else if(confidence >= 68) {
+          bar.style.background = '#22c55e';
+          signal.style.background = 'rgba(34,197,94,.2)';
+          signal.style.color = '#22c55e';
+        } else if(confidence >= 58) {
+          bar.style.background = '#f59e0b';
+          signal.style.background = 'rgba(245,158,11,.2)';
+          signal.style.color = '#f59e0b';
+        } else {
+          bar.style.background = '#ef4444';
+          signal.style.background = 'rgba(239,68,68,.2)';
+          signal.style.color = '#ef4444';
+        }
+
+        if(autoStrongEnabled && !autoStrongInProgress) {
+          if(currentIndicatorSignal === 'STRONG_ENTRY') {
+            setAutoStrongStatus(`Monitoring active: STRONG_ENTRY ${currentIndicatorConfidence.toFixed(2)}%`, 'var(--success)');
+          } else {
+            setAutoStrongStatus(`Monitoring active: waiting for STRONG_ENTRY (now ${currentIndicatorSignal}, ${currentIndicatorConfidence.toFixed(2)}%)`, 'var(--muted)');
+          }
+        }
+
+        maybeTriggerAutoStrongEntry();
+      } catch(_) {
+        document.getElementById('indicatorConfidence').textContent = '--%';
+        document.getElementById('indicatorProjected').textContent = '--%';
+        document.getElementById('indicatorRegimeRisk').textContent = '-- / --';
+        document.getElementById('indicatorAiNotes').textContent = '--';
+        updateAdaptiveModePanel(null);
+        const learningInline = document.getElementById('indicatorLearningInline');
+        if(learningInline) {
+          learningInline.textContent = '--% / --';
+          learningInline.classList.remove('learning-adjust-positive', 'learning-adjust-negative');
+          learningInline.classList.add('learning-adjust-neutral');
+        }
+        currentIndicatorSignal = 'WAIT';
+        currentIndicatorConfidence = 0;
+        const manualBtn = document.getElementById('manualTradeBtn');
+        manualBtn.disabled = false;
+        manualBtn.title = 'Indicator unavailable: manual execution will require confirmation';
+      }
+      finally {
+        indicatorRefreshing = false;
+      }
+    }
+
+    async function getQuickAnalysisSnapshot({ symbol, strategy, contractType, duration, forceRefresh = false }) {
+      const safeSymbol = String(symbol || document.getElementById('symbol')?.value || 'R_100');
+      const safeStrategy = String(strategy || document.getElementById('strategy')?.value || 'balanced');
+      const safeContractType = String(contractType || document.getElementById('tradeType')?.value || 'CALL');
+      const safeDuration = Math.max(1, Math.min(20, parseInt(String(duration ?? (document.getElementById('tickDuration')?.value || '3')), 10) || 3));
+      const cacheKey = `${safeSymbol}|${safeStrategy}|${safeContractType}|${safeDuration}`;
+      const now = Date.now();
+
+      if(!forceRefresh && quickAnalysisCache && quickAnalysisCache.key === cacheKey && (now - lastQuickAnalysisAt) < QUICK_ANALYZE_CADENCE_MS) {
+        return quickAnalysisCache.data;
+      }
+
+      const data = await API(`/api/indicator?symbol=${encodeURIComponent(safeSymbol)}&strategy=${encodeURIComponent(safeStrategy)}&contract_type=${encodeURIComponent(safeContractType)}&duration=${encodeURIComponent(safeDuration)}`, {
+        timeoutMs: QUICK_ANALYZE_TIMEOUT_MS,
+        cancelKey: 'quick-indicator'
+      });
+
+      const confidence = Math.max(0, Math.min(100, parseFloat(data.confidence || 0)));
+      currentIndicatorSignal = data.signal || 'WAIT';
+      currentIndicatorConfidence = confidence;
+      quickAnalysisCache = { key: cacheKey, data };
+      lastQuickAnalysisAt = now;
+      return data;
+    }
+
+    async function runQuickAnalysisForAction(label, opts = {}) {
+      try {
+        const data = await getQuickAnalysisSnapshot(opts);
+        const sig = String(data.signal || 'WAIT').toUpperCase();
+        const conf = Number(data.confidence || 0).toFixed(2);
+        setLiveRequestStatus(`Status: ${label} analyzed (~0.4s) • ${sig} ${conf}%`);
+        return data;
+      } catch(_) {
+        setLiveRequestStatus(`Status: ${label} analysis unavailable • executing with backend guards`);
+        return null;
+      }
     }
 
     async function refreshHistory() {
-      if(!token) return;
+      if(!token || historyRefreshing) return;
+      historyRefreshing = true;
       try {
-        const res = await API('/api/trades/history?limit=10');
+        const res = await API('/api/trades/history?limit=100', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'history' });
         const historyEl = document.getElementById('tradeHistory');
+        const previousScrollTop = historyEl.scrollTop;
         if(res.trades.length === 0) {
           historyEl.innerHTML = '<p class="muted">No trades yet. Start trading!</p>';
+          lastHistoryFingerprint = 'empty';
           return;
         }
-        let html = '<table class="history-table"><tr><th>Time</th><th>Market</th><th>Stake</th><th>Result</th><th>Profit</th></tr>';
-        res.trades.slice(0, 10).forEach(t => {
+        const first = res.trades[0] || {};
+        const fingerprint = `${res.total}:${first.id || ''}:${first.contract_id || ''}:${first.created_at || ''}`;
+        if(fingerprint === lastHistoryFingerprint) return;
+        lastHistoryFingerprint = fingerprint;
+
+        const wins = res.trades.filter(t => t.win).length;
+        const losses = res.trades.length - wins;
+        const net = res.trades.reduce((sum, t) => sum + (parseFloat(t.profit) || 0), 0);
+        const liveNet = res.trades.reduce((sum, t) => {
+          const mode = String(t.execution_mode || '').toLowerCase();
+          return sum + (mode === 'live_real' ? (parseFloat(t.profit) || 0) : 0);
+        }, 0);
+        const shadowNet = res.trades.reduce((sum, t) => {
+          const mode = String(t.execution_mode || '').toLowerCase();
+          return sum + (mode === 'shadow_paper' ? (parseFloat(t.profit) || 0) : 0);
+        }, 0);
+        const simNet = res.trades.reduce((sum, t) => {
+          const mode = String(t.execution_mode || '').toLowerCase();
+          return sum + (mode === 'simulation' ? (parseFloat(t.profit) || 0) : 0);
+        }, 0);
+        let html = `<div class="history-summary">Net P/L: <strong>$${net.toFixed(2)}</strong> | Live P/L: <strong class="summary-live">$${liveNet.toFixed(2)}</strong> | Shadow P/L: <strong class="summary-shadow">$${shadowNet.toFixed(2)}</strong> | Sim P/L: <strong class="summary-sim">$${simNet.toFixed(2)}</strong> | Total: <strong>${res.trades.length}</strong> | Wins: <strong>${wins}</strong> | Losses: <strong>${losses}</strong></div>`;
+        html += '<table class="history-table"><tr><th>Time</th><th>Market</th><th>Type</th><th>Digit</th><th>Stake</th><th>Result</th><th>Profit</th><th>Contract</th><th>Source</th></tr>';
+        res.trades.forEach(t => {
           const time = new Date(t.created_at).toLocaleTimeString();
           const resultClass = t.win ? 'win' : 'loss';
           const resultText = t.win ? '✅ WIN' : '❌ LOSS';
-          html += `<tr class="${resultClass}"><td>${time}</td><td>${t.symbol}</td><td>$${t.amount.toFixed(2)}</td><td>${resultText}</td><td>$${t.profit.toFixed(2)}</td></tr>`;
+          const digit = (t.selected_digit === null || t.selected_digit === undefined) ? '-' : t.selected_digit;
+          const contractId = t.contract_id ? String(t.contract_id) : '-';
+          const executionMode = String(t.execution_mode || '').toLowerCase();
+          const sourceClass = executionMode === 'live_real' ? 'source-live' : (executionMode === 'shadow_paper' ? 'source-shadow' : 'source-sim');
+          const sourceLabel = executionMode === 'live_real' ? 'LIVE' : (executionMode === 'shadow_paper' ? 'SHADOW' : 'SIM');
+          html += `<tr class="${resultClass}"><td>${time}</td><td>${t.symbol}</td><td>${t.contract_type || '-'}</td><td>${digit}</td><td>$${t.amount.toFixed(2)}</td><td>${resultText}</td><td>$${t.profit.toFixed(2)}</td><td>${contractId}</td><td><span class="history-source ${sourceClass}">${sourceLabel}</span></td></tr>`;
         });
         html += '</table>';
         historyEl.innerHTML = html;
+        historyEl.scrollTop = previousScrollTop;
       } catch(e) { console.error('History refresh failed:', e); }
+      finally {
+        historyRefreshing = false;
+        lastHistoryRefreshAt = Date.now();
+      }
+    }
+
+    async function refreshLearningStats() {
+      if(!token || learningRefreshing) return;
+      learningRefreshing = true;
+      try {
+        const symbol = document.getElementById('symbol').value;
+        const contract = document.getElementById('tradeType').value;
+        const [symbolStats, globalStats] = await Promise.all([
+          API(`/api/learning/stats?symbol=${encodeURIComponent(symbol)}&contract_type=${encodeURIComponent(contract)}`, { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'learning-symbol' }),
+          API('/api/learning/stats', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'learning-global' })
+        ]);
+
+        const summaryEl = document.getElementById('learningSummary');
+        const boardEl = document.getElementById('learningStats');
+        const selectedProfiles = symbolStats?.profiles || [];
+        const allProfiles = globalStats?.profiles || [];
+        const selected = selectedProfiles[0] || null;
+
+        if(summaryEl) {
+          if(selected) {
+            summaryEl.textContent = `${selected.symbol} ${selected.contract_type} • Trades: ${selected.trades} • Posterior: ${selected.posterior_confidence.toFixed(2)}% • Adj: ${selected.learning_adjustment.toFixed(2)} • EWMA: ${selected.ewma_profit.toFixed(4)}`;
+          } else {
+            summaryEl.textContent = `All profiles: ${globalStats.total_profiles || 0} • Learning trades: ${globalStats.total_learning_trades || 0} • Aggregate win rate: ${(globalStats.aggregate_learning_win_rate || 0).toFixed(2)}%`;
+          }
+        }
+
+        if(!boardEl) return;
+        if(allProfiles.length === 0) {
+          boardEl.innerHTML = '<p class="muted">No learning data yet. Place trades to train the model.</p>';
+          return;
+        }
+
+        let html = '<table class="history-table"><tr><th>Symbol</th><th>Type</th><th>Trades</th><th>Posterior</th><th>Adj</th><th>EWMA</th></tr>';
+        allProfiles.slice(0, 8).forEach(p => {
+          const adjVal = Number(p.learning_adjustment || 0);
+          const rowClass = adjVal >= 0 ? 'win' : 'loss';
+          html += `<tr class="${rowClass}"><td>${p.symbol}</td><td>${p.contract_type}</td><td>${p.trades}</td><td>${Number(p.posterior_confidence || 0).toFixed(2)}%</td><td>${adjVal.toFixed(2)}</td><td>${Number(p.ewma_profit || 0).toFixed(4)}</td></tr>`;
+        });
+        html += '</table>';
+        boardEl.innerHTML = html;
+      } catch(e) {
+        const summaryEl = document.getElementById('learningSummary');
+        const boardEl = document.getElementById('learningStats');
+        if(summaryEl) summaryEl.textContent = 'Learning stats temporarily unavailable';
+        if(boardEl) boardEl.innerHTML = '<p class="muted">Learning stats unavailable</p>';
+      } finally {
+        learningRefreshing = false;
+        lastLearningRefreshAt = Date.now();
+      }
+    }
+
+    async function refreshAiDiagnostics() {
+      if(!token || aiDiagnosticsRefreshing) return;
+      aiDiagnosticsRefreshing = true;
+      try {
+        const symbol = document.getElementById('symbol').value;
+        const strategy = document.getElementById('strategy').value;
+        const contractType = document.getElementById('tradeType').value;
+        const duration = Math.max(1, Math.min(20, parseInt(document.getElementById('tickDuration').value || '3', 10)));
+        const data = await API(`/api/ai/diagnostics?symbol=${encodeURIComponent(symbol)}&strategy=${encodeURIComponent(strategy)}&contract_type=${encodeURIComponent(contractType)}&duration=${encodeURIComponent(duration)}&dominance_guard_enabled=${encodeURIComponent(isDominanceGuardEnabled() ? 'true' : 'false')}`, {
+          timeoutMs: POLL_TIMEOUT_MS,
+          cancelKey: 'ai-diagnostics'
+        });
+
+        const panel = document.getElementById('aiDiagnostics');
+        if(!panel) return;
+
+        const guard = data?.risk_governor || {};
+        const dominance = data?.dominance_gate || {};
+        const indicator = data?.indicator || {};
+        const blocked = []
+          .concat(Array.isArray(guard.blocked_reasons) ? guard.blocked_reasons : [])
+          .concat(Array.isArray(dominance.blocked_reasons) ? dominance.blocked_reasons : []);
+
+        let html = '<table class="history-table"><tr><th>Mode</th><th>History Scope</th><th>Confidence</th><th>Required</th><th>Projected R:R</th><th>Dominance</th></tr>';
+        html += `<tr class="${dominance.allowed ? 'win' : 'loss'}"><td>${data?.mode || '--'}</td><td>${indicator.history_scope || guard.history_scope || '--'}</td><td>${Number(indicator.confidence || 0).toFixed(2)}%</td><td>${Number(dominance.min_confidence_required || guard.required_win_rate || 0).toFixed(2)}%</td><td>${Number(guard.projected_winloss_ratio || 0).toFixed(2)}</td><td>${dominance.allowed ? '✅ PASS' : '⛔ BLOCK'}</td></tr>`;
+        html += '</table>';
+        if(blocked.length > 0) {
+          html += `<p class="muted" style="margin-top:6px">${blocked.slice(0, 2).join(' • ')}</p>`;
+        } else {
+          html += '<p class="muted" style="margin-top:6px">No active blockers. Setup qualifies under current guardrails.</p>';
+        }
+
+        panel.innerHTML = html;
+      } catch(_) {
+        const panel = document.getElementById('aiDiagnostics');
+        if(panel) panel.innerHTML = '<p class="muted">AI diagnostics unavailable</p>';
+      } finally {
+        aiDiagnosticsRefreshing = false;
+        lastAiDiagnosticsRefreshAt = Date.now();
+      }
+    }
+
+    function renderDigitGrid(containerId, digits = []) {
+      const el = document.getElementById(containerId);
+      if(!el) return;
+      if(!digits || digits.length === 0) {
+        el.innerHTML = '<span class="muted">No data</span>';
+        return;
+      }
+      el.innerHTML = digits.map((digit, idx) => `<span class="tick-chip ${idx === digits.length - 1 ? 'latest' : ''}">${digit}</span>`).join('');
+    }
+
+    function renderPredictionBoard(containerId, predictionTicks = [], currentLastDigit = null) {
+      const el = document.getElementById(containerId);
+      if(!el) return;
+
+      if(!Array.isArray(predictionTicks) || predictionTicks.length === 0) {
+        el.innerHTML = '<span class="muted">No prediction data</span>';
+        return;
+      }
+
+      const freq = Array.from({length: 10}, () => 0);
+      for(const raw of predictionTicks) {
+        const digit = Number(raw);
+        if(Number.isInteger(digit) && digit >= 0 && digit <= 9) freq[digit] += 1;
+      }
+      const total = Math.max(1, predictionTicks.length);
+      const selected = parseInt(document.getElementById('selectedDigit').value || '0', 10);
+
+      el.innerHTML = freq.map((count, digit) => {
+        const pct = ((count / total) * 100).toFixed(1);
+        const selectedClass = digit === selected ? 'selected' : '';
+        const liveClass = digit === Number(currentLastDigit) ? 'live' : '';
+        return `
+          <button class="prediction-cell ${selectedClass} ${liveClass}" data-digit="${digit}" type="button">
+            <span class="prediction-digit">${digit}</span>
+            <span class="prediction-percent">${pct}%</span>
+          </button>
+        `;
+      }).join('');
+
+      el.querySelectorAll('.prediction-cell').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.getAttribute('data-digit');
+          document.getElementById('selectedDigit').value = String(picked);
+          document.getElementById('tradeType').value = 'DIGITDIFF';
+          document.getElementById('predictionGuide').textContent = `Selected digit ${picked} for DIFFERS trade`;
+          renderPredictionBoard(containerId, predictionTicks, currentLastDigit);
+        });
+      });
+    }
+
+    async function refreshTickPanels() {
+      if(!token || ticksRefreshing) return;
+      ticksRefreshing = true;
+      try {
+        const prediction = await API('/api/ticks/analysis?symbol=R_10&window=30&prediction_window=24', {
+          timeoutMs: POLL_TIMEOUT_MS,
+          cancelKey: 'ticks-r10'
+        });
+        renderPredictionBoard('predictionDigits', prediction.prediction_ticks || [], prediction.current_last_digit);
+        const current = prediction.current_last_digit;
+        document.getElementById('predictionMeta').textContent = `Model confidence: ${parseFloat(prediction.confidence || 0).toFixed(2)}%`;
+        document.getElementById('liveLastDigit').textContent = `Last Digit: ${current}`;
+        if(kingIntelligenceEnabled && prediction.least_frequent_digit !== null && prediction.least_frequent_digit !== undefined) {
+          document.getElementById('selectedDigit').value = String(prediction.least_frequent_digit);
+        }
+      } catch(e) {
+        document.getElementById('predictionMeta').textContent = 'Prediction unavailable';
+      }
+      finally {
+        ticksRefreshing = false;
+      }
     }
 
     // ============================================================================
     // API Token Management
     // ============================================================================
-    document.getElementById('createTokenBtn').addEventListener('click', async () => {
-      if(!token) { alert('Sign in first'); return; }
-      const name = document.getElementById('tokenName').value.trim();
-      if(!name) { alert('Enter token name'); return; }
-      try {
-        const res = await API(`/api/tokens/create?name=${encodeURIComponent(name)}`, {method: 'POST'});
-        alert('Token created: ' + res.token.substring(0, 20) + '...');
-        document.getElementById('tokenName').value = '';
-        await refreshTokens();
-      } catch(e) { alert('Failed to create token: ' + e.message); }
-    });
-
     async function refreshTokens() {
-      if(!token) return;
+      if(!token || tokensRefreshing) return;
+      tokensRefreshing = true;
       try {
-        const res = await API('/api/tokens/list');
+        const res = await API('/api/tokens/list', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'tokens' });
         const tokensList = document.getElementById('tokensList');
+        const derivTokens = (res.tokens || []).filter(t => (t.type || '').toLowerCase() === 'deriv');
+        setDerivConnectionStatus(derivTokens.length > 0, derivTokens.length);
+        setDerivWalletName(derivTokens.length > 0 ? (derivTokens[0].name || 'Deriv Account') : null);
+        await refreshDerivComplianceStatus();
         if(res.tokens.length === 0) {
           tokensList.innerHTML = '<p class="muted">No API tokens yet</p>';
           return;
@@ -436,7 +1657,189 @@
             <button class="btn btn-sm btn-primary" onclick="rotateTokenPrompt(${t.id})">🔁 Rotate</button></div>`;
         });
         tokensList.innerHTML = html;
-      } catch(e) { console.error('Token list failed:', e); }
+      } catch(e) {
+        setDerivConnectionStatus(false, 0);
+        setDerivWalletName(null);
+        setDerivComplianceBadge('Deriv Compliance: Unavailable', 'var(--muted)');
+        console.error('Token list failed:', e);
+      }
+      finally {
+        tokensRefreshing = false;
+        lastTokensRefreshAt = Date.now();
+      }
+    }
+
+    async function refreshTransferHistory() {
+      if(!token || transferHistoryRefreshing) return;
+      transferHistoryRefreshing = true;
+      try {
+        const res = await API('/api/wallets/transfers?limit=8', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'wallet-transfers' });
+        const wrap = document.getElementById('transferHistory');
+        const items = (res.transfers || []);
+        if(!wrap) return;
+        if(items.length === 0) {
+          wrap.innerHTML = '<p class="muted">No transfer history yet.</p>';
+          return;
+        }
+        let html = '<table class="history-table"><tr><th>Time</th><th>Amount</th><th>Sim After</th><th>Real After</th></tr>';
+        items.forEach(t => {
+          const time = (t.created_at || '').replace('T', ' ').slice(0, 19);
+          html += `<tr><td>${time}</td><td>$${Number(t.amount || 0).toFixed(2)}</td><td>$${Number(t.sim_balance_after || 0).toFixed(2)}</td><td>$${Number(t.real_balance_after || 0).toFixed(2)}</td></tr>`;
+        });
+        html += '</table>';
+        wrap.innerHTML = html;
+      } catch(e) {
+        const wrap = document.getElementById('transferHistory');
+        if(wrap) wrap.innerHTML = '<p class="muted">Transfer history unavailable.</p>';
+      } finally {
+        transferHistoryRefreshing = false;
+        lastTransferHistoryRefreshAt = Date.now();
+      }
+    }
+
+    async function refreshUsdDerivTransferHistory() {
+      if(!token) return;
+      try {
+        const res = await API('/api/wallets/usd-deriv-transfers?limit=8', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'usd-deriv-transfers' });
+        const wrap = document.getElementById('usdDerivTransferHistory');
+        const items = (res.transfers || []);
+        if(!wrap) return;
+        if(items.length === 0) {
+          wrap.innerHTML = '<p class="muted">No USD↔Deriv transfers yet.</p>';
+          return;
+        }
+        let html = '<table class="history-table"><tr><th>Time</th><th>Direction</th><th>Amount</th><th>USD After</th><th>Deriv Mirror After</th></tr>';
+        items.forEach(t => {
+          const time = (t.created_at || '').replace('T', ' ').slice(0, 19);
+          const direction = t.direction === 'usd_to_deriv' ? 'USD→DERIV' : 'DERIV→USD';
+          html += `<tr><td>${time}</td><td>${direction}</td><td>$${Number(t.amount || 0).toFixed(2)}</td><td>$${Number(t.usd_live_after || 0).toFixed(2)}</td><td>$${Number(t.deriv_mirror_after || 0).toFixed(2)}</td></tr>`;
+        });
+        html += '</table>';
+        wrap.innerHTML = html;
+      } catch(_) {
+        const wrap = document.getElementById('usdDerivTransferHistory');
+        if(wrap) wrap.innerHTML = '<p class="muted">USD↔Deriv transfer history unavailable.</p>';
+      }
+    }
+
+    async function refreshCryptoWithdrawalHistory() {
+      if(!token) return;
+      try {
+        const res = await API('/api/wallets/crypto-withdrawals?limit=8', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'crypto-withdrawals' });
+        const wrap = document.getElementById('cryptoWithdrawalHistory');
+        const items = (res.withdrawals || []);
+        const isAdmin = (currentUser && String(currentUser.role || '').toLowerCase() === 'admin');
+        if(!wrap) return;
+        if(items.length === 0) {
+          wrap.innerHTML = '<p class="muted">No crypto withdrawals yet.</p>';
+          return;
+        }
+        let html = `<table class="history-table"><tr><th>Time</th><th>Asset</th><th>Network</th><th>Amount</th><th>Status</th><th>Address</th>${isAdmin ? '<th>Actions</th>' : ''}</tr>`;
+        items.forEach(w => {
+          const time = (w.created_at || '').replace('T', ' ').slice(0, 19);
+          const status = String(w.status || '').toUpperCase();
+          const statusRaw = String(w.status || '').toLowerCase();
+          const fullAddress = String(w.address || '--');
+          const shortAddress = fullAddress.length > 18 ? `${fullAddress.slice(0, 8)}...${fullAddress.slice(-8)}` : fullAddress;
+          let actionsHtml = '';
+          if(isAdmin) {
+            if(statusRaw === 'requested') {
+              actionsHtml = `<button class="btn btn-sm btn-primary" onclick="autoSendCryptoWithdrawal(${Number(w.id)})">Auto Send</button> <button class="btn btn-sm btn-secondary" onclick="markCryptoWithdrawalSent(${Number(w.id)})">Mark Sent</button> <button class="btn btn-sm btn-secondary" onclick="markCryptoWithdrawalFailed(${Number(w.id)})">Mark Failed</button>`;
+            } else {
+              actionsHtml = '<span class="muted">—</span>';
+            }
+          }
+          html += `<tr><td>${time}</td><td>${w.asset || '--'}</td><td>${w.network || '--'}</td><td>$${Number(w.amount || 0).toFixed(2)}</td><td>${status}</td><td title="${fullAddress}">${shortAddress}</td>${isAdmin ? `<td>${actionsHtml}</td>` : ''}</tr>`;
+        });
+        html += '</table>';
+        wrap.innerHTML = html;
+      } catch(_) {
+        const wrap = document.getElementById('cryptoWithdrawalHistory');
+        if(wrap) wrap.innerHTML = '<p class="muted">Crypto withdrawal history unavailable.</p>';
+      }
+    }
+
+    window.markCryptoWithdrawalSent = async function(withdrawalId) {
+      if(!token) { alert('Sign in first'); return; }
+      const txHash = prompt('Enter on-chain transaction hash (tx hash) to mark as sent:');
+      if(!txHash || !txHash.trim()) return;
+      try {
+        await API(`/api/wallets/crypto-withdrawals/${withdrawalId}/mark-sent`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ tx_hash: txHash.trim() }),
+          timeoutMs: 25000
+        });
+        setCryptoWithdrawalStatus(`Withdrawal #${withdrawalId} marked as SENT.`, 'var(--success)');
+        await refreshCryptoWithdrawalHistory();
+      } catch(e) {
+        setCryptoWithdrawalStatus('Mark sent failed: ' + getErrorMessage(e), 'var(--danger)');
+      }
+    }
+
+    window.autoSendCryptoWithdrawal = async function(withdrawalId) {
+      if(!token) { alert('Sign in first'); return; }
+      try {
+        const res = await API(`/api/wallets/crypto-withdrawals/${withdrawalId}/auto-send`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({}),
+          timeoutMs: 30000
+        });
+        const status = String(res.withdrawal_status || '').toUpperCase();
+        if(status === 'SENT') {
+          setCryptoWithdrawalStatus(`Withdrawal #${withdrawalId} auto-sent successfully.`, 'var(--success)');
+        } else if(status === 'FAILED') {
+          setCryptoWithdrawalStatus(`Auto-send failed for #${withdrawalId}: ${res.failure_reason || 'unknown error'}`, 'var(--danger)');
+        } else {
+          setCryptoWithdrawalStatus(`Auto-send result for #${withdrawalId}: ${status || 'unknown'}`, 'var(--warning)');
+        }
+        scheduleDashboardRefresh(40);
+        await refreshCryptoWithdrawalHistory();
+      } catch(e) {
+        setCryptoWithdrawalStatus('Auto-send failed: ' + getErrorMessage(e), 'var(--danger)');
+      }
+    }
+
+    async function refreshCryptoEngineStatus() {
+      if(!token) return;
+      if(!(currentUser && String(currentUser.role || '').toLowerCase() === 'admin')) {
+        cryptoEngineReady = false;
+        setCryptoEngineStatusText('Crypto engine status: admin access required.', 'var(--muted)');
+        return;
+      }
+      try {
+        const res = await API('/api/wallets/crypto-engine-status', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'crypto-engine' });
+        cryptoEngineReady = !!res.ready;
+        if(res.ready) {
+          setCryptoEngineStatusText('Crypto engine status: READY for auto-send.', 'var(--success)');
+        } else {
+          const issueText = Array.isArray(res.issues) && res.issues.length ? res.issues.join(' | ') : 'not ready';
+          setCryptoEngineStatusText('Crypto engine status: NOT READY — ' + issueText, 'var(--warning)');
+        }
+      } catch(e) {
+        cryptoEngineReady = false;
+        setCryptoEngineStatusText('Crypto engine status unavailable: ' + getErrorMessage(e), 'var(--danger)');
+      }
+    }
+
+    window.markCryptoWithdrawalFailed = async function(withdrawalId) {
+      if(!token) { alert('Sign in first'); return; }
+      const reason = prompt('Failure reason (optional):', 'On-chain transfer failed') || 'On-chain transfer failed';
+      const refundOnFail = confirm('Refund amount back to USD live wallet? OK = Yes, Cancel = No');
+      try {
+        await API(`/api/wallets/crypto-withdrawals/${withdrawalId}/mark-failed`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ failure_reason: reason, refund_on_fail: refundOnFail }),
+          timeoutMs: 25000
+        });
+        setCryptoWithdrawalStatus(`Withdrawal #${withdrawalId} marked as FAILED${refundOnFail ? ' with refund' : ''}.`, 'var(--warning)');
+        scheduleDashboardRefresh(40);
+        await refreshCryptoWithdrawalHistory();
+      } catch(e) {
+        setCryptoWithdrawalStatus('Mark failed action failed: ' + getErrorMessage(e), 'var(--danger)');
+      }
     }
     
     window.rotateTokenPrompt = async function(id) {
@@ -446,25 +1849,274 @@
         const res = await API('/api/tokens/rotate/' + id, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)});
         alert('Rotated. New token (copy now): ' + res.token);
         await refreshTokens();
-      } catch(e) { alert('Rotate failed: ' + (e.message || e)); }
+      } catch(e) { alert('Rotate failed: ' + getErrorMessage(e)); }
     }
 
     document.getElementById('importTokenBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('importTokenBtn');
       if(!token) { alert('Sign in first'); return; }
-      const name = document.getElementById('importTokenName').value.trim();
       const tok = document.getElementById('importTokenValue').value.trim();
-      const type = document.getElementById('importTokenType').value;
-      if(!name || !tok) { alert('Enter name and token'); return; }
-      try {
-        const res = await API('/api/tokens/import', {
-          method: 'POST', headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({name, token: tok, type})
-        });
-        alert('Imported token: ' + name);
-        document.getElementById('importTokenName').value = '';
-        document.getElementById('importTokenValue').value = '';
-        await refreshTokens();
-      } catch(e) { alert('Import failed: ' + (e.message || e)); }
+      if(!tok) { alert('Enter Deriv token'); return; }
+      if(tok.includes('*')) { alert('Use full raw Deriv token (not masked)'); return; }
+      await runLockedAction('import-token', btn, 'Connecting...', async () => {
+        try {
+          await API('/api/tokens/import-deriv-direct?token=' + encodeURIComponent(tok), { method: 'POST', timeoutMs: 25000 });
+          alert('Deriv token connected successfully');
+          document.getElementById('importTokenValue').value = '';
+          scheduleDashboardRefresh();
+          await refreshTokens();
+          await refreshTransferHistory();
+          await refreshUsdDerivTransferHistory();
+          await refreshCryptoWithdrawalHistory();
+        } catch(e) { alert('Import failed: ' + getErrorMessage(e)); }
+      });
+    });
+
+    document.getElementById('disconnectTokenBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('disconnectTokenBtn');
+      if(!token) { alert('Sign in first'); return; }
+      if(!confirm('Disconnect Deriv API from this account?')) return;
+      await runLockedAction('disconnect-token', btn, 'Disconnecting...', async () => {
+        try {
+          const res = await API('/api/tokens/disconnect-deriv', { method: 'POST', timeoutMs: 25000 });
+          if((res.deleted_tokens || 0) > 0) {
+            alert(`Deriv disconnected. Removed ${res.deleted_tokens} token(s).`);
+          } else {
+            alert('No Deriv token is currently connected.');
+          }
+          scheduleDashboardRefresh();
+          await refreshTokens();
+          await refreshTransferHistory();
+          await refreshUsdDerivTransferHistory();
+          await refreshCryptoWithdrawalHistory();
+        } catch(e) { alert('Disconnect failed: ' + getErrorMessage(e)); }
+      });
+    });
+
+    document.getElementById('usdToDerivBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('usdToDerivBtn');
+      if(!token) { alert('Sign in first'); return; }
+      const amount = parseFloat((document.getElementById('usdDerivTransferAmount').value || '').trim());
+      if(!Number.isFinite(amount) || amount <= 0) { alert('Enter a valid amount greater than 0.'); return; }
+      await runLockedAction('usd-to-deriv', btn, 'Transferring...', async () => {
+        try {
+          const res = await API('/api/wallets/transfer-usd-to-deriv', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ amount, idempotency_key: `usd2deriv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}` }),
+            timeoutMs: 25000
+          });
+          setUsdDerivTransferStatus(`Transferred $${Number(res.amount || 0).toFixed(2)} USD Live → Deriv mirror.`, 'var(--success)');
+          document.getElementById('usdDerivTransferAmount').value = '';
+          scheduleDashboardRefresh(40);
+          await refreshUsdDerivTransferHistory();
+        } catch(e) {
+          setUsdDerivTransferStatus('Transfer failed: ' + getErrorMessage(e), 'var(--danger)');
+        }
+      });
+    });
+
+    document.getElementById('derivToUsdBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('derivToUsdBtn');
+      if(!token) { alert('Sign in first'); return; }
+      const amount = parseFloat((document.getElementById('usdDerivTransferAmount').value || '').trim());
+      if(!Number.isFinite(amount) || amount <= 0) { alert('Enter a valid amount greater than 0.'); return; }
+      await runLockedAction('deriv-to-usd', btn, 'Transferring...', async () => {
+        try {
+          const res = await API('/api/wallets/transfer-deriv-to-usd', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ amount, idempotency_key: `deriv2usd_${Date.now()}_${Math.random().toString(36).slice(2, 8)}` }),
+            timeoutMs: 25000
+          });
+          setUsdDerivTransferStatus(`Transferred $${Number(res.amount || 0).toFixed(2)} Deriv mirror → USD Live.`, 'var(--success)');
+          document.getElementById('usdDerivTransferAmount').value = '';
+          scheduleDashboardRefresh(40);
+          await refreshUsdDerivTransferHistory();
+        } catch(e) {
+          setUsdDerivTransferStatus('Transfer failed: ' + getErrorMessage(e), 'var(--danger)');
+        }
+      });
+    });
+
+    document.getElementById('syncDerivMirrorBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('syncDerivMirrorBtn');
+      if(!token) { alert('Sign in first'); return; }
+      await runLockedAction('sync-deriv-mirror', btn, 'Syncing...', async () => {
+        try {
+          const res = await API('/api/wallets/sync-deriv-mirror', { method: 'POST', timeoutMs: 25000, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
+          setUsdDerivTransferStatus(`Deriv mirror synced to $${Number(res.deriv_mirror_after || 0).toFixed(2)}.`, 'var(--success)');
+          await refreshDerivComplianceStatus(true);
+          scheduleDashboardRefresh(40);
+        } catch(e) {
+          setUsdDerivTransferStatus('Sync failed: ' + getErrorMessage(e), 'var(--danger)');
+          await refreshDerivComplianceStatus(true);
+        }
+      });
+    });
+
+    document.getElementById('transferProfitBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('transferProfitBtn');
+      if(!token) { alert('Sign in first'); return; }
+
+      const rawAmount = (document.getElementById('transferProfitAmount').value || '').trim();
+      const payload = { idempotency_key: `sim2real_${Date.now()}_${Math.random().toString(36).slice(2, 8)}` };
+      if(rawAmount) {
+        const amount = parseFloat(rawAmount);
+        if(!Number.isFinite(amount) || amount <= 0) {
+          alert('Enter a valid transfer amount greater than 0.');
+          return;
+        }
+        payload.amount = amount;
+      }
+
+      await runLockedAction('transfer-profit', btn, 'Transferring...', async () => {
+        try {
+          const res = await API('/api/wallets/transfer-sim-profit', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload),
+            timeoutMs: 25000
+          });
+
+          document.getElementById('transferProfitAmount').value = '';
+          const amount = Number(res.amount || 0).toFixed(2);
+          const remain = Number(res.transferable_profit_after || 0).toFixed(2);
+          setTransferProfitStatus(`Transferred $${amount}. Remaining transferable profit: $${remain}`, 'var(--success)');
+          showTradePopup(`Simulation profit transferred: $${amount}`, true);
+          scheduleDashboardRefresh(40);
+          await refreshTransferHistory();
+        } catch(e) {
+          const msg = getErrorMessage(e);
+          setTransferProfitStatus('Transfer failed: ' + msg, 'var(--danger)');
+          showTradePopup('Transfer failed: ' + msg, false);
+        }
+      });
+    });
+
+    document.getElementById('refreshTransferHistoryBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('refreshTransferHistoryBtn');
+      if(!token) { alert('Sign in first'); return; }
+      await runLockedAction('refresh-transfer-history', btn, 'Refreshing...', async () => {
+        await refreshTransferHistory();
+      });
+    });
+
+    document.getElementById('refreshUsdDerivHistoryBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('refreshUsdDerivHistoryBtn');
+      if(!token) { alert('Sign in first'); return; }
+      await runLockedAction('refresh-usd-deriv-history', btn, 'Refreshing...', async () => {
+        await refreshUsdDerivTransferHistory();
+      });
+    });
+
+    document.getElementById('requestCryptoWithdrawalBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('requestCryptoWithdrawalBtn');
+      if(!token) { alert('Sign in first'); return; }
+
+      const asset = (document.getElementById('cryptoWithdrawAsset').value || '').trim().toUpperCase();
+      const network = (document.getElementById('cryptoWithdrawNetwork').value || '').trim();
+      const address = (document.getElementById('cryptoWithdrawAddress').value || '').trim();
+      const destinationTag = (document.getElementById('cryptoWithdrawTag').value || '').trim();
+      const amount = parseFloat((document.getElementById('cryptoWithdrawAmount').value || '').trim());
+
+      if(!asset) { alert('Select an asset.'); return; }
+      if(!network) { alert('Select a network.'); return; }
+      if(!address) { alert('Enter destination address.'); return; }
+      if(!Number.isFinite(amount) || amount <= 0) { alert('Enter a valid amount greater than 0.'); return; }
+
+      await runLockedAction('request-crypto-withdrawal', btn, 'Submitting...', async () => {
+        try {
+          const res = await API('/api/wallets/crypto-withdrawals/request', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+              asset,
+              network,
+              address,
+              amount,
+              destination_tag: destinationTag || null,
+              idempotency_key: `cw_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+            }),
+            timeoutMs: 25000
+          });
+          setCryptoWithdrawalStatus(`Withdrawal #${res.withdrawal_id} queued: $${Number(res.amount || 0).toFixed(2)} ${asset} (${network}).`, 'var(--success)');
+          document.getElementById('cryptoWithdrawAmount').value = '';
+          document.getElementById('cryptoWithdrawTag').value = '';
+          scheduleDashboardRefresh(40);
+          await refreshCryptoWithdrawalHistory();
+        } catch(e) {
+          setCryptoWithdrawalStatus('Withdrawal request failed: ' + getErrorMessage(e), 'var(--danger)');
+        }
+      });
+    });
+
+    document.getElementById('cryptoWithdrawAsset').addEventListener('change', () => {
+      const asset = (document.getElementById('cryptoWithdrawAsset').value || '').trim().toUpperCase();
+      const networkEl = document.getElementById('cryptoWithdrawNetwork');
+      if(!networkEl) return;
+      if(asset === 'BTC') {
+        networkEl.value = 'BTC';
+      } else if(asset === 'USDC') {
+        if(networkEl.value === 'BTC') networkEl.value = 'ERC20';
+      }
+    });
+
+    document.getElementById('refreshCryptoWithdrawalsBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('refreshCryptoWithdrawalsBtn');
+      if(!token) { alert('Sign in first'); return; }
+      await runLockedAction('refresh-crypto-withdrawals', btn, 'Refreshing...', async () => {
+        await refreshCryptoWithdrawalHistory();
+      });
+    });
+
+    document.getElementById('gatewayToggleBtn').addEventListener('click', () => {
+      gatewayEnforcementEnabled = !gatewayEnforcementEnabled;
+      localStorage.setItem('gateway_enforcement_enabled', gatewayEnforcementEnabled ? '1' : '0');
+      updateGatewayEnforcementUI();
+      showTradePopup(gatewayEnforcementEnabled ? 'Gateway enforcement enabled.' : 'Gateway enforcement disabled.', true);
+    });
+
+    document.getElementById('reconcileShieldBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('reconcileShieldBtn');
+      if(!token) { alert('Sign in first'); return; }
+      await runLockedAction('reconcile-shield', btn, 'Reconciling...', async () => {
+        try {
+          const res = await API('/api/wallets/reconcile-pending', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({}),
+            timeoutMs: 30000
+          });
+          const settled = Number(res.settled || 0);
+          const charged = Number(res.charged_amount || 0).toFixed(2);
+          showTradePopup(`Reconciled ${settled} pending contract(s); shield charged $${charged}`, true);
+          scheduleDashboardRefresh(40);
+          await refreshHistory();
+        } catch(e) {
+          showTradePopup('Reconcile failed: ' + getErrorMessage(e), false);
+        }
+      });
+    });
+
+    document.getElementById('resetSimBalanceBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('resetSimBalanceBtn');
+      if(!token) { alert('Sign in first'); return; }
+      if(!confirm('Reset simulation balance to baseline?')) return;
+      await runLockedAction('reset-sim-balance', btn, 'Resetting...', async () => {
+        try {
+          const res = await API('/api/wallets/reset-simulation', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({}),
+            timeoutMs: 20000
+          });
+          showTradePopup(`Simulation reset to $${Number(res.sim_balance_after || 0).toFixed(2)}`, true);
+          scheduleDashboardRefresh(40);
+        } catch(e) {
+          showTradePopup('Simulation reset failed: ' + getErrorMessage(e), false);
+        }
+      });
     });
 
     async function deleteToken(id) {
@@ -472,7 +2124,7 @@
       try {
         await API(`/api/tokens/${id}`, {method: 'DELETE'});
         await refreshTokens();
-      } catch(e) { alert('Failed to delete token'); }
+      } catch(e) { alert('Failed to delete token: ' + getErrorMessage(e)); }
     }
 
     // ============================================================================
@@ -482,15 +2134,32 @@
       btn.addEventListener('click', async () => {
         if(!token) { alert('Sign in first'); return; }
         const action = btn.dataset.action;
-        try {
-          const res = await API('/api/bulk-trade', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({action})
-          });
-          alert(`✅ ${res.total_trades} trades executed\n💰 Wins: ${res.wins}\n📉 Losses: ${res.losses}\n💵 Profit: $${res.total_profit.toFixed(2)}`);
-          await refreshDashboard();
-        } catch(e) { alert('Trade failed: ' + e.message); }
+        await runLockedAction(`auto-${action}`, btn, 'Running...', async () => {
+          try {
+            await runQuickAnalysisForAction('Quick Action', {
+              symbol: document.getElementById('symbol').value,
+              strategy: document.getElementById('strategy').value,
+              contractType: document.getElementById('tradeType').value,
+              duration: Math.max(1, Math.min(20, parseInt(document.getElementById('tickDuration').value || '3', 10)))
+            });
+            const timeoutMs = isRealModeActive() ? getRealBulkTimeoutMs(action) : (action === 'ai_burst' ? 90000 : 60000);
+            const res = await API('/api/bulk-trade', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({action, use_sim_profit_budget: isSimProfitBudgetEnabled(), shadow_fallback_enabled: isShadowFallbackEnabled(), dominance_guard_enabled: isDominanceGuardEnabled(), auto_size_to_live_balance: isAutoSizeToLiveBalanceEnabled()}),
+              timeoutMs
+            });
+            const skipped = res.skipped_low_confidence || 0;
+            const failedLive = res.failed_live || 0;
+            const fallback = res.fallback_executed ? ' | fallback used' : '';
+            const autoSizeSuffix = getAutoSizeStatusSuffix(res);
+            setLiveRequestStatus(`Status: Done | Trades ${res.total_trades} | Wins ${res.wins} | Losses ${res.losses} | Skipped ${skipped} | Live fail ${failedLive}${fallback}${autoSizeSuffix}`);
+            showTradePopup(`Executed ${res.total_trades} trade(s) • Profit $${res.total_profit.toFixed(2)}${getAutoSizePopupSuffix(res)}`, true);
+            scheduleDashboardRefresh(40);
+          } catch(e) {
+            showTradePopup('Trade failed: ' + getErrorMessage(e), false);
+          }
+        });
       });
     });
 
@@ -504,23 +2173,34 @@
       
       killerBtn.disabled = true;
       killerBtn.classList.add('active');
+      setTradeProgressIndicator(true, 'Killer Sequence');
       killerStatus.textContent = '🔄 KILLER GX SEQUENCE ACTIVATED...';
 
       try {
-        // Execute 50 rapid trades
+        await runQuickAnalysisForAction('Killer Sequence', {
+          symbol: 'R_100_1S',
+          strategy: 'aggressive',
+          contractType: 'CALL',
+          duration: 1
+        });
+        const killerCount = isRealModeActive() ? 10 : 50;
         const res = await API('/api/custom-ai-burst', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({count: 50, symbol: 'R_100_1S', amount: 1.0, strategy: 'aggressive'})
+          body: JSON.stringify({count: killerCount, symbol: 'R_100_1S', amount: 1.0, strategy: 'aggressive', use_sim_profit_budget: isSimProfitBudgetEnabled(), shadow_fallback_enabled: isShadowFallbackEnabled(), dominance_guard_enabled: isDominanceGuardEnabled(), auto_size_to_live_balance: isAutoSizeToLiveBalanceEnabled()}),
+          timeoutMs: isRealModeActive() ? (isRealTurboExecutionActive() ? 60000 : 75000) : 90000
         });
-        
-        killerStatus.textContent = `⚔️ SEQUENCE COMPLETE: ${res.wins} WINS / ${res.losses} LOSSES - PROFIT: $${res.total_profit}`;
-        await refreshDashboard();
+        const autoSizeSuffix = getAutoSizeStatusSuffix(res);
+        killerStatus.textContent = `⚔️ SEQUENCE COMPLETE: ${res.total_trades}/${res.requested_trades} executed | Failed: ${res.failed_live || 0} | Profit: $${res.total_profit}`;
+        setLiveRequestStatus(`Status: Killer complete | Trades ${res.total_trades}/${res.requested_trades} | Failed ${res.failed_live || 0} | Profit $${Number(res.total_profit || 0).toFixed(2)}${autoSizeSuffix}`);
+        showTradePopup(`Killer complete • Profit $${Number(res.total_profit || 0).toFixed(2)}${getAutoSizePopupSuffix(res)}`, true);
+        scheduleDashboardRefresh();
       } catch(e) {
-        killerStatus.textContent = '❌ Sequence Failed: ' + e.message;
+        killerStatus.textContent = '❌ Sequence Failed: ' + getErrorMessage(e);
       } finally {
         killerBtn.disabled = false;
         killerBtn.classList.remove('active');
+        refreshTradeProgressIndicator();
       }
     });
 
@@ -528,74 +2208,811 @@
     // Manual Trade
     // ============================================================================
     document.getElementById('manualTradeBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('manualTradeBtn');
       if(!token) { alert('Sign in first'); return; }
+      await runQuickAnalysisForAction('Manual Trade', {
+        symbol: document.getElementById('symbol').value,
+        strategy: document.getElementById('strategy').value,
+        contractType: document.getElementById('tradeType').value,
+        duration: Math.max(1, Math.min(20, parseInt(document.getElementById('tickDuration').value || '3', 10))),
+        forceRefresh: true
+      });
+      const lowConfidence = !(currentIndicatorSignal === 'ENTRY' || currentIndicatorSignal === 'STRONG_ENTRY');
+      if(lowConfidence && !isRealModeActive()) {
+        const confirmed = confirm('Low-confidence setup detected. Execute forced manual trade anyway?');
+        if(!confirmed) return;
+      }
       const symbol = document.getElementById('symbol').value;
       const amount = parseFloat(document.getElementById('tradeAmount').value);
       const strategy = document.getElementById('strategy').value;
-      
+      const contractType = document.getElementById('tradeType').value;
+      const duration = Math.max(1, Math.min(20, parseInt(document.getElementById('tickDuration').value || '3', 10)));
+      const digit = parseInt(document.getElementById('selectedDigit').value || '1', 10);
+      const useSimProfitBudget = isSimProfitBudgetEnabled();
+      const strategyToggles = getSelectedStrategyToggles();
+      await runLockedAction('manual-trade', btn, 'Executing...', async () => {
       try {
         const res = await API('/api/trade', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({symbol, amount, contract_type: 'CALL', strategy})
+          body: JSON.stringify({
+            symbol,
+            amount,
+            contract_type: contractType,
+            strategy,
+            duration,
+            digit,
+            strategy_toggles: strategyToggles,
+            king_intelligent: kingIntelligenceEnabled,
+            force: lowConfidence,
+            use_sim_profit_budget: useSimProfitBudget,
+            shadow_fallback_enabled: isShadowFallbackEnabled(),
+            dominance_guard_enabled: isDominanceGuardEnabled()
+          }),
+          timeoutMs: isRealModeActive() ? getRealTradeTimeoutMs() : 30000
         });
         
         const result = res.win ? '✅ WIN' : '❌ LOSS';
-        document.getElementById('tradeResult').textContent = `${result} | Profit: $${res.profit.toFixed(2)} | Win Rate: ${res.win_rate.toFixed(2)}%`;
-        await refreshDashboard();
-      } catch(e) { alert('Trade failed: ' + e.message); }
+        const contractText = res.contract_id ? ` | Contract: ${res.contract_id}` : '';
+        const budgetText = res.sim_profit_budget_mode ? ` | Sim Shield Charged: $${Number(res.sim_risk_charged || 0).toFixed(2)} | Sim Transferable Left: $${Number(res.sim_transferable_after || 0).toFixed(2)}` : '';
+        document.getElementById('tradeResult').textContent = `${result} | Profit: $${res.profit.toFixed(2)} | Confidence: ${parseFloat(res.confidence || 0).toFixed(2)}%${contractText}${budgetText}`;
+        showTradePopup(res.contract_id ? `Trade placed successfully. Contract ID: ${res.contract_id}` : 'Trade placed successfully.', true);
+        scheduleDashboardRefresh(40);
+        refreshTickPanels();
+      } catch(e) { showTradePopup('Trade failed: ' + getErrorMessage(e), false); }
+      });
+    });
+
+    document.getElementById('sequenceDiffersBtn').addEventListener('click', async () => {
+      if(!token) { alert('Sign in first'); return; }
+      const btn = document.getElementById('sequenceDiffersBtn');
+      const symbol = document.getElementById('symbol').value;
+      const amount = parseFloat(document.getElementById('tradeAmount').value);
+      const strategy = document.getElementById('strategy').value;
+      const digit = parseInt(document.getElementById('selectedDigit').value || '1', 10);
+      const useSimProfitBudget = isSimProfitBudgetEnabled();
+      const strategyToggles = getSelectedStrategyToggles();
+      await runQuickAnalysisForAction('Sequence Differs', {
+        symbol,
+        strategy,
+        contractType: 'DIGITDIFF',
+        duration: 3,
+        forceRefresh: true
+      });
+      await runLockedAction('sequence-differs', btn, 'Executing 3x...', async () => {
+      let placed = 0;
+      try {
+        const payload = {
+          symbol,
+          amount,
+          contract_type: 'DIGITDIFF',
+          strategy,
+          duration: 3,
+          digit,
+          strategy_toggles: strategyToggles,
+          king_intelligent: kingIntelligenceEnabled,
+          force: true,
+          use_sim_profit_budget: useSimProfitBudget,
+          shadow_fallback_enabled: isShadowFallbackEnabled(),
+          dominance_guard_enabled: isDominanceGuardEnabled()
+        };
+
+        if(isRealModeActive()) {
+          const calls = [1, 2, 3].map(() => API('/api/trade', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload),
+            timeoutMs: getRealTradeTimeoutMs()
+          }));
+          const settled = await Promise.allSettled(calls);
+          placed = settled.filter(r => r.status === 'fulfilled').length;
+          if(placed < 3) {
+            throw new Error(`Only ${placed}/3 trades executed in real-mode fast path.`);
+          }
+        } else {
+          for(let i = 0; i < 3; i++) {
+            await API('/api/trade', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify(payload),
+              timeoutMs: 30000
+            });
+            placed += 1;
+          }
+        }
+        showTradePopup(`3x Differs sequence completed (${placed}/3).`, true);
+        scheduleDashboardRefresh();
+      } catch(e) {
+        showTradePopup('Sequence failed: ' + getErrorMessage(e), false);
+      }
+      });
+    });
+
+    function updateAutoDiffersUI() {
+      const btn = document.getElementById('autoDiffersBtn');
+      if(!btn) return;
+      if(autoDiffersEnabled) {
+        btn.textContent = 'Stop Auto Trading (Random Differs)';
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+      } else {
+        btn.textContent = 'Start Auto Trading (Random Differs)';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-secondary');
+      }
+    }
+
+    async function runAutoDiffersOnce() {
+      if(!token || !autoDiffersEnabled || autoDiffersRunning || inTradeCriticalWindow()) return;
+      autoDiffersRunning = true;
+      refreshTradeProgressIndicator('Auto Differs');
+      const symbol = document.getElementById('symbol').value;
+      const amount = parseFloat(document.getElementById('tradeAmount').value);
+      const strategy = document.getElementById('strategy').value;
+      const strategyToggles = getSelectedStrategyToggles();
+      const selectedDigit = parseInt(document.getElementById('selectedDigit').value || '1', 10);
+      const useSimProfitBudget = isSimProfitBudgetEnabled();
+      try {
+        await runQuickAnalysisForAction('Auto Differs', {
+          symbol,
+          strategy,
+          contractType: 'DIGITDIFF',
+          duration: 3,
+          forceRefresh: true
+        });
+        const response = await API('/api/trade', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            symbol,
+            amount,
+            contract_type: 'DIGITDIFF',
+            strategy,
+            duration: 3,
+            digit: selectedDigit,
+            strategy_toggles: strategyToggles,
+            king_intelligent: kingIntelligenceEnabled,
+            force: true,
+            use_sim_profit_budget: useSimProfitBudget,
+            shadow_fallback_enabled: isShadowFallbackEnabled(),
+            dominance_guard_enabled: isDominanceGuardEnabled()
+          }),
+          timeoutMs: isRealModeActive() ? getRealTradeTimeoutMs() : 30000
+        });
+        const intervalSec = Math.round(getAutoDiffersIntervalMs() / 1000);
+        setAutoDiffersStatus(`Auto trading enabled - using selected digit ${response.selected_digit ?? selectedDigit} with Differs (3 ticks) every ${intervalSec} seconds`, 'var(--success)');
+        if(response.contract_id) {
+          showTradePopup(`Trade placed successfully. Contract ID: ${response.contract_id}`, true);
+        }
+      } catch(e) {
+        setAutoDiffersStatus('Auto differs error: ' + getErrorMessage(e), 'var(--danger)');
+      } finally {
+        autoDiffersRunning = false;
+        lastTradeOpAt = Date.now();
+        refreshTradeProgressIndicator();
+      }
+      scheduleDashboardRefresh();
+      refreshTickPanels();
+    }
+
+    async function runLazyModeOnce() {
+      if(!token || !lazyModeEnabled || lazyModeRunning || inTradeCriticalWindow()) return;
+      lazyModeRunning = true;
+      refreshTradeProgressIndicator('Lazy Millionaire');
+      try {
+        const symbol = document.getElementById('symbol').value;
+        const strategy = document.getElementById('strategy').value;
+        const contractType = document.getElementById('tradeType').value;
+        const duration = Math.max(1, Math.min(20, parseInt(document.getElementById('tickDuration').value || '3', 10)));
+        const baseStake = getLazyTradeAmount();
+        const targetProfit = getLazyTargetProfit();
+        const minConfidence = getLazyMinConfidence();
+        const sessionStopLoss = getLazySessionStopLoss();
+        const maxDrawdown = getLazyMaxDrawdown();
+        const maxLossStreak = getLazyMaxLossStreak();
+        const winStepPct = getLazyWinStepPct();
+        const maxStake = getLazyMaxStake();
+
+        const now = Date.now();
+        const shouldRefreshBalance = !Number.isFinite(lazyLastKnownBalance) || ((now - lazyLastBalanceAt) >= getLazyBalanceRefreshMs());
+        const indicatorPromise = API(`/api/indicator?symbol=${encodeURIComponent(symbol)}&strategy=${encodeURIComponent(strategy)}&contract_type=${encodeURIComponent(contractType)}&duration=${encodeURIComponent(duration)}`, {
+          timeoutMs: Math.min(POLL_TIMEOUT_MS, 12000),
+          cancelKey: 'lazy-indicator'
+        });
+        const balancePromise = shouldRefreshBalance
+          ? API('/api/balance', { timeoutMs: Math.min(POLL_TIMEOUT_MS, 12000), cancelKey: 'lazy-balance' })
+          : Promise.resolve({ display_balance: lazyLastKnownBalance, balance: lazyLastKnownBalance });
+
+        const [indicator, bal] = await Promise.all([indicatorPromise, balancePromise]);
+        const currentBalance = Number(bal.display_balance ?? bal.balance ?? lazyLastKnownBalance ?? 0);
+        if(Number.isFinite(currentBalance)) {
+          lazyLastKnownBalance = currentBalance;
+          lazyLastBalanceAt = now;
+        }
+        if(lazyStartBalance === null || !Number.isFinite(lazyStartBalance)) lazyStartBalance = currentBalance;
+        if(lazyPeakBalance === null || !Number.isFinite(lazyPeakBalance)) lazyPeakBalance = currentBalance;
+        lazyPeakBalance = Math.max(lazyPeakBalance, currentBalance);
+        if(lazyCurrentStake === null || !Number.isFinite(lazyCurrentStake)) lazyCurrentStake = baseStake;
+        const progress = currentBalance - lazyStartBalance;
+        const sessionLoss = Math.max(0, lazyStartBalance - currentBalance);
+        const drawdown = Math.max(0, lazyPeakBalance - currentBalance);
+
+        if(sessionLoss >= sessionStopLoss) {
+          lazyModeEnabled = false;
+          localStorage.setItem('lazy_mode_enabled', '0');
+          updateLazyToggleUI();
+          if(lazyModeHandle) {
+            clearInterval(lazyModeHandle);
+            lazyModeHandle = null;
+          }
+          setLazyStatus(`Stopped: session stop-loss hit ($${sessionLoss.toFixed(2)} / $${sessionStopLoss.toFixed(2)}).`, 'var(--danger)');
+          return;
+        }
+
+        if(drawdown >= maxDrawdown) {
+          lazyModeEnabled = false;
+          localStorage.setItem('lazy_mode_enabled', '0');
+          updateLazyToggleUI();
+          if(lazyModeHandle) {
+            clearInterval(lazyModeHandle);
+            lazyModeHandle = null;
+          }
+          setLazyStatus(`Stopped: max drawdown hit ($${drawdown.toFixed(2)} / $${maxDrawdown.toFixed(2)}).`, 'var(--danger)');
+          return;
+        }
+
+        if(lazyConsecutiveLosses >= maxLossStreak) {
+          lazyModeEnabled = false;
+          localStorage.setItem('lazy_mode_enabled', '0');
+          updateLazyToggleUI();
+          if(lazyModeHandle) {
+            clearInterval(lazyModeHandle);
+            lazyModeHandle = null;
+          }
+          setLazyStatus(`Stopped: max loss streak reached (${lazyConsecutiveLosses}/${maxLossStreak}).`, 'var(--danger)');
+          return;
+        }
+
+        if(progress >= targetProfit) {
+          lazyModeEnabled = false;
+          localStorage.setItem('lazy_mode_enabled', '0');
+          updateLazyToggleUI();
+          if(lazyModeHandle) {
+            clearInterval(lazyModeHandle);
+            lazyModeHandle = null;
+          }
+          setLazyStatus(`Target reached (+$${progress.toFixed(2)} / $${targetProfit.toFixed(2)}). Auto mode stopped.`, 'var(--success)');
+          return;
+        }
+
+        const signal = String(indicator.signal || '').toUpperCase();
+        const confidence = Number(indicator.confidence || 0);
+        if(!(signal === 'ENTRY' || signal === 'STRONG_ENTRY')) {
+          const scanSec = (getLazyModeIntervalMs() / 1000).toFixed(1);
+          setLazyStatus(`Scanning every ${scanSec}s... signal ${signal || 'WAIT'} | Progress $${progress.toFixed(2)}/$${targetProfit.toFixed(2)}`, 'var(--accent)');
+          return;
+        }
+
+        if(confidence < minConfidence) {
+          setLazyStatus(`Signal ${signal} skipped (confidence ${confidence.toFixed(2)}% < ${minConfidence.toFixed(2)}%).`, 'var(--warning)');
+          return;
+        }
+
+        const amount = Math.max(0.35, Math.min(maxStake, lazyCurrentStake));
+        if(currentBalance + 1e-9 < amount) {
+          lazyModeEnabled = false;
+          localStorage.setItem('lazy_mode_enabled', '0');
+          updateLazyToggleUI();
+          if(lazyModeHandle) {
+            clearInterval(lazyModeHandle);
+            lazyModeHandle = null;
+          }
+          setLazyStatus(`Stopped: balance $${currentBalance.toFixed(2)} is below stake $${amount.toFixed(2)}.`, 'var(--danger)');
+          return;
+        }
+
+        const strategyToggles = getSelectedStrategyToggles();
+        const selectedDigit = parseInt(document.getElementById('selectedDigit').value || '1', 10);
+        const useSimProfitBudget = isSimProfitBudgetEnabled();
+
+        const trade = await API('/api/trade', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            symbol,
+            amount,
+            contract_type: contractType,
+            strategy,
+            duration,
+            digit: selectedDigit,
+            strategy_toggles: strategyToggles,
+            king_intelligent: kingIntelligenceEnabled,
+            force: false,
+            use_sim_profit_budget: useSimProfitBudget,
+            shadow_fallback_enabled: isShadowFallbackEnabled(),
+            dominance_guard_enabled: isDominanceGuardEnabled()
+          }),
+          timeoutMs: isRealModeActive() ? getRealTradeTimeoutMs() : 30000
+        });
+
+        const pnl = Number(trade.profit || 0);
+        const postTradeBalance = Number(trade.balance_after ?? NaN);
+        if(Number.isFinite(postTradeBalance)) {
+          lazyLastKnownBalance = postTradeBalance;
+          lazyLastBalanceAt = Date.now();
+        }
+        if(pnl > 0) {
+          lazyConsecutiveWins += 1;
+          lazyConsecutiveLosses = 0;
+          lazyCurrentStake = Math.min(maxStake, Math.max(baseStake, amount * (1 + (winStepPct / 100))));
+        } else if(pnl < 0) {
+          lazyConsecutiveLosses += 1;
+          lazyConsecutiveWins = 0;
+          lazyCurrentStake = baseStake;
+        }
+
+        setLazyStatus(
+          `Executed ${signal} @ ${confidence.toFixed(2)}% | Stake $${amount.toFixed(2)} | PnL $${pnl.toFixed(2)} | Progress $${progress.toFixed(2)}/$${targetProfit.toFixed(2)} | W:${lazyConsecutiveWins} L:${lazyConsecutiveLosses}`,
+          pnl >= 0 ? 'var(--success)' : 'var(--warning)'
+        );
+        scheduleDashboardRefresh(30);
+      } catch(e) {
+        const msg = getErrorMessage(e);
+        if(isLazyExpectedSkipError(msg)) {
+          setLazyStatus(`Lazy mode skipped this cycle: ${msg} • continuing scan`, 'var(--warning)');
+        } else {
+          setLazyStatus('Lazy mode error: ' + msg, 'var(--danger)');
+        }
+      } finally {
+        lazyModeRunning = false;
+        refreshTradeProgressIndicator();
+      }
+    }
+
+    document.getElementById('autoDiffersBtn').addEventListener('click', async () => {
+      autoDiffersEnabled = !autoDiffersEnabled;
+      localStorage.setItem('auto_differs_enabled', autoDiffersEnabled ? '1' : '0');
+      updateAutoDiffersUI();
+
+      if(autoDiffersEnabled) {
+        const intervalMs = getAutoDiffersIntervalMs();
+        const intervalSec = Math.round(intervalMs / 1000);
+        setAutoDiffersStatus(`Admin auto trading enabled. Running every ${intervalSec} seconds.`, 'var(--accent)');
+        await runAutoDiffersOnce();
+        if(autoDiffersHandle) clearInterval(autoDiffersHandle);
+        autoDiffersHandle = setInterval(() => {
+          if(token && autoDiffersEnabled) runAutoDiffersOnce();
+        }, intervalMs);
+      } else {
+        if(autoDiffersHandle) {
+          clearInterval(autoDiffersHandle);
+          autoDiffersHandle = null;
+        }
+        setAutoDiffersStatus('Admin auto trading: OFF', 'var(--muted)');
+      }
+    });
+
+    document.getElementById('kingIntelligenceToggle').addEventListener('click', () => {
+      kingIntelligenceEnabled = !kingIntelligenceEnabled;
+      localStorage.setItem('king_intelligence_enabled', kingIntelligenceEnabled ? '1' : '0');
+      updateKingIntelligenceUI();
+      if(kingIntelligenceEnabled) {
+        setAutoDiffersStatus('King Intelligence enabled: least frequent digit auto-selected from last 30 ticks.', 'var(--accent)');
+      }
+      refreshTickPanels();
+    });
+
+    document.getElementById('realTurboExecutionToggle').addEventListener('click', () => {
+      realTurboExecutionEnabled = !realTurboExecutionEnabled;
+      localStorage.setItem('real_turbo_execution_enabled', realTurboExecutionEnabled ? '1' : '0');
+      updateRealTurboExecutionUI();
+      if(autoDiffersEnabled) {
+        if(autoDiffersHandle) clearInterval(autoDiffersHandle);
+        const intervalMs = getAutoDiffersIntervalMs();
+        autoDiffersHandle = setInterval(() => {
+          if(token && autoDiffersEnabled) runAutoDiffersOnce();
+        }, intervalMs);
+      }
+      showTradePopup(realTurboExecutionEnabled ? 'Real Turbo Execution enabled.' : 'Real Turbo Execution disabled.', true);
+    });
+
+    // Shadow fallback control removed. Live mode now requires true live execution.
+
+    document.getElementById('dominanceGuardToggle').addEventListener('click', () => {
+      dominanceGuardEnabled = !dominanceGuardEnabled;
+      localStorage.setItem('dominance_guard_enabled', dominanceGuardEnabled ? '1' : '0');
+      updateDominanceGuardUI();
+      showTradePopup(dominanceGuardEnabled ? 'Wins/profits-first guard enabled.' : 'Wins/profits-first guard disabled.', true);
+      refreshAiDiagnostics();
     });
 
     // ============================================================================
     // Custom AI Burst
     // ============================================================================
     document.getElementById('customBurstBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('customBurstBtn');
       if(!token) { alert('Sign in first'); return; }
       const count = parseInt(document.getElementById('burstCount').value);
-      
+      const useSimProfitBudget = isSimProfitBudgetEnabled();
+      await runLockedAction('custom-burst', btn, 'Running Burst...', async () => {
       try {
+        await runQuickAnalysisForAction('Custom Burst', {
+          symbol: 'R_100',
+          strategy: 'balanced',
+          contractType: 'CALL',
+          duration: 1,
+          forceRefresh: true
+        });
+        const timeoutMs = Math.min(90000, Math.max(30000, 12000 + (count * 3500)));
         const res = await API('/api/custom-ai-burst', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({count, strategy: 'balanced', symbol: 'R_100', amount: 1.0})
+          body: JSON.stringify({count, strategy: 'balanced', symbol: 'R_100', amount: 1.0, use_sim_profit_budget: useSimProfitBudget, shadow_fallback_enabled: isShadowFallbackEnabled(), dominance_guard_enabled: isDominanceGuardEnabled(), auto_size_to_live_balance: isAutoSizeToLiveBalanceEnabled()}),
+          timeoutMs: isRealModeActive() ? Math.min(timeoutMs, isRealTurboExecutionActive() ? 60000 : 70000) : timeoutMs
         });
-        
-        document.getElementById('burstResult').textContent = `${res.total_trades} trades | Wins: ${res.wins} | Profit: $${res.total_profit.toFixed(2)} | Win Rate: ${res.win_rate.toFixed(2)}%`;
-        await refreshDashboard();
-      } catch(e) { alert('Burst failed: ' + e.message); }
+        const autoSizeSuffix = getAutoSizeStatusSuffix(res);
+        document.getElementById('burstResult').textContent = `${res.total_trades}/${res.requested_trades} trades | Failed: ${res.failed_live || 0} | Wins: ${res.wins} | Profit: $${res.total_profit.toFixed(2)} | Win Rate: ${res.win_rate.toFixed(2)}%`;
+        setLiveRequestStatus(`Status: Burst complete | Trades ${res.total_trades}/${res.requested_trades} | Failed ${res.failed_live || 0} | Profit $${Number(res.total_profit || 0).toFixed(2)}${autoSizeSuffix}`);
+        showTradePopup(`Burst complete • Profit $${Number(res.total_profit || 0).toFixed(2)}${getAutoSizePopupSuffix(res)}`, true);
+        scheduleDashboardRefresh();
+      } catch(e) { alert('Burst failed: ' + getErrorMessage(e)); }
+      });
+    });
+
+    autoStrongToggleBtn.addEventListener('click', () => {
+      autoStrongEnabled = !autoStrongEnabled;
+      localStorage.setItem('auto_strong_enabled', autoStrongEnabled ? '1' : '0');
+      updateAutoStrongToggleUI();
+      if(autoStrongEnabled) {
+        setAutoStrongStatus('Monitoring enabled. Waiting for STRONG_ENTRY signal...', 'var(--accent)');
+        maybeTriggerAutoStrongEntry();
+      } else {
+        autoStrongWasActive = false;
+        setAutoStrongStatus('Monitoring disabled.', 'var(--muted)');
+      }
+    });
+
+    lazyToggleBtn.addEventListener('click', async () => {
+      lazyModeEnabled = !lazyModeEnabled;
+      localStorage.setItem('lazy_mode_enabled', lazyModeEnabled ? '1' : '0');
+      updateLazyToggleUI();
+      localStorage.setItem('lazy_target_profit', String(getLazyTargetProfit()));
+      localStorage.setItem('lazy_trade_amount', String(getLazyTradeAmount()));
+
+      if(lazyModeEnabled) {
+        const bal = await API('/api/balance', { timeoutMs: POLL_TIMEOUT_MS, cancelKey: 'lazy-balance-init' });
+        lazyStartBalance = Number(bal.display_balance ?? bal.balance ?? 0);
+        lazyPeakBalance = lazyStartBalance;
+        lazyLastKnownBalance = lazyStartBalance;
+        lazyLastBalanceAt = Date.now();
+        lazyCurrentStake = getLazyTradeAmount();
+        lazyConsecutiveLosses = 0;
+        lazyConsecutiveWins = 0;
+        const scanSec = (getLazyModeIntervalMs() / 1000).toFixed(1);
+        setLazyStatus(`Lazy mode started. Baseline $${lazyStartBalance.toFixed(2)}. Scanning every ${scanSec}s with protections.`, 'var(--accent)');
+        await runLazyModeOnce();
+        if(lazyModeHandle) clearInterval(lazyModeHandle);
+        lazyModeHandle = setInterval(() => {
+          if(token && lazyModeEnabled) runLazyModeOnce();
+        }, getLazyModeIntervalMs());
+      } else {
+        if(lazyModeHandle) {
+          clearInterval(lazyModeHandle);
+          lazyModeHandle = null;
+        }
+        lazyStartBalance = null;
+        lazyPeakBalance = null;
+        lazyLastKnownBalance = null;
+        lazyLastBalanceAt = 0;
+        lazyCurrentStake = null;
+        lazyConsecutiveLosses = 0;
+        lazyConsecutiveWins = 0;
+        setLazyStatus('Lazy mode stopped.', 'var(--muted)');
+      }
+    });
+
+    lazyTargetProfitInput.addEventListener('change', () => {
+      lazyTargetProfitInput.value = String(getLazyTargetProfit());
+      localStorage.setItem('lazy_target_profit', lazyTargetProfitInput.value);
+    });
+
+    lazyTradeAmountInput.addEventListener('change', () => {
+      lazyTradeAmountInput.value = String(getLazyTradeAmount());
+      localStorage.setItem('lazy_trade_amount', lazyTradeAmountInput.value);
+    });
+
+    lazyMinConfidenceInput.addEventListener('change', () => {
+      lazyMinConfidenceInput.value = String(getLazyMinConfidence());
+      localStorage.setItem('lazy_min_confidence', lazyMinConfidenceInput.value);
+    });
+
+    lazySessionStopLossInput.addEventListener('change', () => {
+      lazySessionStopLossInput.value = String(getLazySessionStopLoss());
+      localStorage.setItem('lazy_session_stop_loss', lazySessionStopLossInput.value);
+    });
+
+    lazyMaxDrawdownInput.addEventListener('change', () => {
+      lazyMaxDrawdownInput.value = String(getLazyMaxDrawdown());
+      localStorage.setItem('lazy_max_drawdown', lazyMaxDrawdownInput.value);
+    });
+
+    lazyMaxLossStreakInput.addEventListener('change', () => {
+      lazyMaxLossStreakInput.value = String(getLazyMaxLossStreak());
+      localStorage.setItem('lazy_max_loss_streak', lazyMaxLossStreakInput.value);
+    });
+
+    lazyWinStepPctInput.addEventListener('change', () => {
+      lazyWinStepPctInput.value = String(getLazyWinStepPct());
+      localStorage.setItem('lazy_win_step_pct', lazyWinStepPctInput.value);
+    });
+
+    lazyMaxStakeInput.addEventListener('change', () => {
+      lazyMaxStakeInput.value = String(getLazyMaxStake());
+      localStorage.setItem('lazy_max_stake', lazyMaxStakeInput.value);
+    });
+
+    autoStrongCountInput.addEventListener('change', () => {
+      const safe = clampAutoStrongCount(autoStrongCountInput.value);
+      autoStrongCountInput.value = String(safe);
+      localStorage.setItem('auto_strong_count', String(safe));
     });
 
     // ============================================================================
     // Theme Customization
     // ============================================================================
+    function darkenHex(hex, factor = 0.55) {
+      const clean = (hex || '').replace('#', '');
+      if(clean.length !== 6) return '#071a2a';
+      const r = Math.max(0, Math.min(255, Math.floor(parseInt(clean.slice(0, 2), 16) * factor)));
+      const g = Math.max(0, Math.min(255, Math.floor(parseInt(clean.slice(2, 4), 16) * factor)));
+      const b = Math.max(0, Math.min(255, Math.floor(parseInt(clean.slice(4, 6), 16) * factor)));
+      return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+
+    function applyTheme(primaryColor, bgColor) {
+      const deepBg = darkenHex(bgColor, 0.55);
+      document.documentElement.style.setProperty('--accent', primaryColor);
+      document.documentElement.style.setProperty('--bg', bgColor);
+      document.documentElement.style.setProperty('--bg-deep', deepBg);
+      localStorage.setItem('alfa_theme_primary', primaryColor);
+      localStorage.setItem('alfa_theme_bg', bgColor);
+    }
+
+    function applyTradeButtonVisibility() {
+      const saved = JSON.parse(localStorage.getItem('alfa_trade_button_visibility') || '{}');
+      document.querySelectorAll('.trade-btn-toggle').forEach(toggle => {
+        const key = toggle.dataset.key;
+        const isVisible = saved[key] !== false;
+        toggle.checked = isVisible;
+        const targets = tradeButtonMap[key] || [];
+        for(const targetId of targets) {
+          const target = document.getElementById(targetId);
+          if(target) target.style.display = isVisible ? '' : 'none';
+        }
+      });
+    }
+
+    function persistTradeButtonVisibility() {
+      const nextState = {};
+      document.querySelectorAll('.trade-btn-toggle').forEach(toggle => {
+        nextState[toggle.dataset.key] = !!toggle.checked;
+      });
+      localStorage.setItem('alfa_trade_button_visibility', JSON.stringify(nextState));
+      applyTradeButtonVisibility();
+    }
+
     document.getElementById('applyThemeBtn').addEventListener('click', () => {
       const primaryColor = document.getElementById('primaryColor').value;
       const bgColor = document.getElementById('bgColor').value;
-      
-      document.documentElement.style.setProperty('--accent', primaryColor);
-      document.documentElement.style.setProperty('--bg', bgColor);
+      applyTheme(primaryColor, bgColor);
       alert('Theme applied!');
+    });
+
+    document.querySelectorAll('.theme-preset').forEach(button => {
+      button.addEventListener('click', () => {
+        const primary = button.dataset.primary || '#00d1b2';
+        const bg = button.dataset.bg || '#0f1724';
+        const primaryInput = document.getElementById('primaryColor');
+        const bgInput = document.getElementById('bgColor');
+        if(primaryInput) primaryInput.value = primary;
+        if(bgInput) bgInput.value = bg;
+        applyTheme(primary, bg);
+      });
+    });
+
+    document.querySelectorAll('.trade-btn-toggle').forEach(toggle => {
+      toggle.addEventListener('change', persistTradeButtonVisibility);
     });
 
     // ============================================================================
     // Initialize
     // ============================================================================
     async function init() {
-      if(token) {
-        try {
-          const meRes = await API('/users/me');
-          authenticate(meRes);
-          // Admins should use /admin.html — regular users only see trading UI
-        } catch(e) {
-          signOut();
+      if(!token) {
+        setLiveRequestStatus('Status: Not signed in. Use Switch Account to sign in.');
+        const info = document.getElementById('userInfo');
+        if(info) info.style.display = 'flex';
+        const currentUserEl = document.getElementById('currentUser');
+        if(currentUserEl) currentUserEl.textContent = 'Guest';
+        applyTradeButtonVisibility();
+        const primaryInput = document.getElementById('primaryColor');
+        const bgInput = document.getElementById('bgColor');
+        const savedPrimaryColor = localStorage.getItem('alfa_theme_primary');
+        const savedBgColor = localStorage.getItem('alfa_theme_bg');
+        if(savedPrimaryColor && savedBgColor) {
+          if(primaryInput) primaryInput.value = savedPrimaryColor;
+          if(bgInput) bgInput.value = savedBgColor;
+          applyTheme(savedPrimaryColor, savedBgColor);
         }
+        return;
+      }
+      // Safety lock: auto-trading modes never auto-resume on page load.
+      autoDiffersEnabled = false;
+      autoStrongEnabled = false;
+      lazyModeEnabled = false;
+      autoStrongWasActive = false;
+      autoStrongInProgress = false;
+      autoDiffersRunning = false;
+      lazyModeRunning = false;
+      localStorage.setItem('auto_differs_enabled', '0');
+      localStorage.setItem('auto_strong_enabled', '0');
+      localStorage.setItem('lazy_mode_enabled', '0');
+
+      if(autoDiffersHandle) {
+        clearInterval(autoDiffersHandle);
+        autoDiffersHandle = null;
+      }
+      if(lazyModeHandle) {
+        clearInterval(lazyModeHandle);
+        lazyModeHandle = null;
+      }
+      lazyStartBalance = null;
+      lazyPeakBalance = null;
+      lazyCurrentStake = null;
+      lazyConsecutiveLosses = 0;
+      lazyConsecutiveWins = 0;
+      lazyLastKnownBalance = null;
+      lazyLastBalanceAt = 0;
+
+      const savedPrimaryColor = localStorage.getItem('alfa_theme_primary');
+      const savedBgColor = localStorage.getItem('alfa_theme_bg');
+      if(savedPrimaryColor && savedBgColor) {
+        const primaryInput = document.getElementById('primaryColor');
+        const bgInput = document.getElementById('bgColor');
+        if(primaryInput) primaryInput.value = savedPrimaryColor;
+        if(bgInput) bgInput.value = savedBgColor;
+        applyTheme(savedPrimaryColor, savedBgColor);
+      }
+      applyTradeButtonVisibility();
+      const savedAutoCount = localStorage.getItem('auto_strong_count');
+      autoStrongCountInput.value = String(clampAutoStrongCount(savedAutoCount || autoStrongCountInput.value));
+      const savedLazyTarget = localStorage.getItem('lazy_target_profit');
+      if(savedLazyTarget) lazyTargetProfitInput.value = String(Math.max(1, Number(savedLazyTarget) || 20));
+      const savedLazyAmount = localStorage.getItem('lazy_trade_amount');
+      if(savedLazyAmount) lazyTradeAmountInput.value = String(Math.max(0.35, Number(savedLazyAmount) || 1));
+      const savedLazyMinConfidence = localStorage.getItem('lazy_min_confidence');
+      if(savedLazyMinConfidence) lazyMinConfidenceInput.value = String(Math.max(70, Math.min(99, Number(savedLazyMinConfidence) || 80)));
+      const savedLazySessionStopLoss = localStorage.getItem('lazy_session_stop_loss');
+      if(savedLazySessionStopLoss) lazySessionStopLossInput.value = String(Math.max(1, Number(savedLazySessionStopLoss) || 10));
+      const savedLazyMaxDrawdown = localStorage.getItem('lazy_max_drawdown');
+      if(savedLazyMaxDrawdown) lazyMaxDrawdownInput.value = String(Math.max(1, Number(savedLazyMaxDrawdown) || 10));
+      const savedLazyMaxLossStreak = localStorage.getItem('lazy_max_loss_streak');
+      if(savedLazyMaxLossStreak) lazyMaxLossStreakInput.value = String(Math.max(1, Math.min(10, Number(savedLazyMaxLossStreak) || 3)));
+      const savedLazyWinStepPct = localStorage.getItem('lazy_win_step_pct');
+      if(savedLazyWinStepPct) lazyWinStepPctInput.value = String(Math.max(1, Math.min(100, Number(savedLazyWinStepPct) || 10)));
+      const savedLazyMaxStake = localStorage.getItem('lazy_max_stake');
+      if(savedLazyMaxStake) lazyMaxStakeInput.value = String(Math.max(0.35, Number(savedLazyMaxStake) || 5));
+      updateAutoStrongToggleUI();
+      updateLazyToggleUI();
+      updateKingIntelligenceUI();
+      updateAutoDiffersUI();
+      updateGatewayEnforcementUI();
+      updateRealTurboExecutionUI();
+      updateShadowFallbackUI();
+      updateDominanceGuardUI();
+      setAutoStrongStatus('Monitoring disabled. Press Auto Strong Entry to enable.', 'var(--muted)');
+      setAutoDiffersStatus('Admin auto trading: OFF (press Start Auto Trading to enable)', 'var(--muted)');
+      setLazyStatus('Lazy mode OFF. Press Lazy Millionaire to start.', 'var(--muted)');
+      try {
+        const meRes = await API('/users/me');
+        await authenticate(meRes);
+        await refreshTickPanels();
+        await refreshLearningStats();
+        await refreshAiDiagnostics();
+        await refreshUsdDerivTransferHistory();
+        await refreshCryptoWithdrawalHistory();
+        await refreshCryptoEngineStatus();
+        await refreshDerivComplianceStatus();
+        // Auto modes intentionally do not start on init; user must press dedicated auto buttons.
+      } catch(e) {
+        signOut();
+      }
+
+      startPollers();
+      refreshTradeProgressIndicator();
+    }
+
+    function startPollers() {
+      clearPollers();
+
+      pollerHandles.push(setInterval(() => {
+        if(token && !document.hidden) refreshDashboard();
+      }, activePollProfile.dashboardMs));
+
+      pollerHandles.push(setInterval(() => {
+        if(token && !document.hidden && !inTradeCriticalWindow()) refreshIndicator();
+      }, activePollProfile.indicatorMs));
+
+      pollerHandles.push(setInterval(() => {
+        if(token && !document.hidden && !inTradeCriticalWindow()) refreshTickPanels();
+      }, activePollProfile.ticksMs));
+
+      pollerHandles.push(setInterval(() => {
+        if(token && !document.hidden) refreshHistory();
+      }, activePollProfile.historyMs));
+
+      pollerHandles.push(setInterval(() => {
+        if(token && !document.hidden) refreshLearningStats();
+      }, activePollProfile.historyMs + 600));
+
+      pollerHandles.push(setInterval(() => {
+        if(token && !document.hidden) refreshTokens();
+      }, activePollProfile.tokensMs));
+    }
+
+    function clearPollers() {
+      for(const handle of pollerHandles) {
+        clearInterval(handle);
+      }
+      pollerHandles = [];
+      if(lazyModeHandle) {
+        clearInterval(lazyModeHandle);
+        lazyModeHandle = null;
       }
     }
 
-    // Refresh dashboard every 10 seconds
-    setInterval(() => {
-      if(token) refreshDashboard();
-    }, 10000);
+    function applyPerformanceMode(modeKey) {
+      const target = POLL_PROFILES[modeKey] ? modeKey : 'smooth';
+      activePollProfileKey = target;
+      activePollProfile = POLL_PROFILES[target];
+      localStorage.setItem('alfa_perf_mode', target);
+      updatePerfModeUI();
+      startPollers();
+      if(target === 'turbo') {
+        setLiveRequestStatus('Status: Turbo mode active (strict anti-freeze guards enabled)');
+      } else if(target === 'fast') {
+        setLiveRequestStatus('Status: Fast mode active');
+      } else {
+        setLiveRequestStatus('Status: Smooth mode active');
+      }
+      scheduleDashboardRefresh(80);
+    }
+
+    document.getElementById('symbol').addEventListener('change', () => {
+      refreshIndicator();
+      refreshTickPanels();
+      refreshLearningStats();
+    });
+    document.getElementById('tradeType').addEventListener('change', refreshLearningStats);
+    document.getElementById('strategy').addEventListener('change', refreshIndicator);
+    document.getElementById('perfMode').addEventListener('change', (event) => {
+      applyPerformanceMode(event.target.value);
+    });
+
+    // Refresh history when tab becomes active
+    document.addEventListener('visibilitychange', () => {
+      if(!document.hidden && token) {
+        refreshHistory();
+        refreshIndicator();
+        refreshTickPanels();
+        refreshLearningStats();
+      }
+    });
+
+    updatePerfModeUI();
+    updateRealTurboExecutionUI();
+    updateShadowFallbackUI();
+    updateDominanceGuardUI();
 
     init();
   </script>

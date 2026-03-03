@@ -1,0 +1,220 @@
+body.reference-skin {
+  background:
+    radial-gradient(1300px 580px at 18% 60%, rgba(255, 111, 0, .26), rgba(255, 111, 0, 0) 58%),
+    radial-gradient(1200px 520px at 74% 34%, rgba(44, 76, 164, .28), rgba(44, 76, 164, 0) 62%),
+    linear-gradient(180deg, #060b17 0%, #0f1529 40%, #11162c 100%) !important;
+  color: #e9efff !important;
+}
+
+body.reference-skin .header {
+  display: flex !important;
+  padding: 10px 14px !important;
+  border-radius: 10px !important;
+  margin: 8px 14px 0 !important;
+  background: linear-gradient(90deg, rgba(20, 30, 56, .95), rgba(15, 24, 45, .95)) !important;
+  border: 1px solid rgba(112, 140, 201, .22) !important;
+}
+
+body.reference-skin .logo {
+  font-size: 16px !important;
+}
+
+body.reference-skin .subtitle {
+  font-size: 11px !important;
+}
+
+body.reference-skin .main {
+  padding: 10px 14px 18px !important;
+}
+
+body.reference-skin .stats-dashboard {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+  margin-bottom: 10px !important;
+}
+
+body.reference-skin .stat-card {
+  border-radius: 8px !important;
+  border: 1px solid rgba(142, 166, 218, .22) !important;
+  background: linear-gradient(180deg, rgba(26, 37, 66, .98), rgba(18, 27, 50, .96)) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .30) !important;
+}
+
+body.reference-skin .stat-card h3 {
+  font-size: 11px !important;
+  color: #91a4cc !important;
+}
+
+body.reference-skin .trade-grid {
+  grid-template-columns: minmax(320px, 46%) minmax(360px, 54%) !important;
+  gap: 9px !important;
+  max-width: 1260px !important;
+  margin: 0 auto !important;
+}
+
+body.reference-skin .right-column {
+  order: 1 !important;
+  gap: 8px !important;
+}
+
+body.reference-skin .left-column {
+  order: 2 !important;
+  gap: 8px !important;
+}
+
+body.reference-skin .panel {
+  border-radius: 11px !important;
+  border: 1px solid rgba(115, 143, 206, .22) !important;
+  background: linear-gradient(180deg, rgba(22, 33, 58, .97), rgba(14, 22, 40, .95)) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .3) !important;
+  padding: 10px !important;
+  gap: 7px !important;
+}
+
+body.reference-skin .panel h2 {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: #d7e6ff !important;
+  letter-spacing: .25px !important;
+  margin-bottom: 2px !important;
+}
+
+body.reference-skin .tokens-panel,
+body.reference-skin .strategies-panel,
+body.reference-skin .manual-trade-panel {
+  background: linear-gradient(180deg, rgba(27, 39, 73, .98), rgba(17, 26, 48, .95)) !important;
+}
+
+body.reference-skin .tokens-panel,
+body.reference-skin .strategies-panel {
+  border-color: rgba(255, 127, 39, .22) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 127, 39, .10), 0 12px 24px rgba(0, 0, 0, .34) !important;
+}
+
+body.reference-skin .manual-trade-panel,
+body.reference-skin .trading-actions-panel,
+body.reference-skin .killer-panel,
+body.reference-skin .burst-panel {
+  border-color: rgba(93, 130, 220, .25) !important;
+  box-shadow: inset 0 0 0 1px rgba(93, 130, 220, .10), 0 12px 24px rgba(0, 0, 0, .34) !important;
+}
+
+body.reference-skin .form-control,
+body.reference-skin input,
+body.reference-skin select {
+  min-height: 33px !important;
+  border-radius: 8px !important;
+  border: 1px solid rgba(124, 147, 197, .26) !important;
+  background: rgba(12, 22, 41, .96) !important;
+  color: #e9efff !important;
+  font-size: 11px !important;
+}
+
+body.reference-skin .form-group label,
+body.reference-skin .muted,
+body.reference-skin .stat-label,
+body.reference-skin .indicator-row {
+  font-size: 11px !important;
+}
+
+body.reference-skin .stat-value {
+  font-size: 19px !important;
+  line-height: 1.05 !important;
+}
+
+body.reference-skin .strategy-toggle-grid {
+  gap: 7px !important;
+}
+
+body.reference-skin .strategy-toggle-grid label {
+  border-radius: 9px !important;
+  border: 1px solid rgba(128, 155, 212, .22) !important;
+  background: linear-gradient(90deg, rgba(28, 39, 71, .95), rgba(18, 28, 53, .95)) !important;
+  padding: 9px 10px !important;
+}
+
+body.reference-skin .strategy-toggle-grid label span {
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+}
+
+body.reference-skin .strategy-toggle {
+  width: 35px !important;
+  height: 19px !important;
+}
+
+body.reference-skin .indicator-box,
+body.reference-skin .manual-trade-panel .manual-intel-block {
+  border-radius: 10px !important;
+  border: 1px solid rgba(128, 155, 212, .30) !important;
+  background: rgba(9, 18, 37, .9) !important;
+}
+
+body.reference-skin .manual-trade-panel .trade-action-item .btn,
+body.reference-skin #customBurstBtn,
+body.reference-skin #killerBtn,
+body.reference-skin .trading-actions-panel .action-btn {
+  min-height: 37px !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  border: 0 !important;
+  color: #ecf4ff !important;
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.12), 0 4px 10px rgba(0,0,0,.22) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding: 0 12px !important;
+}
+
+body.reference-skin .btn,
+body.reference-skin .action-btn,
+body.reference-skin .killer-btn {
+  letter-spacing: .15px !important;
+}
+
+body.reference-skin .trading-actions-panel .action-btn:nth-child(1) { background: linear-gradient(90deg,#16a34a,#22c55e) !important; }
+body.reference-skin .trading-actions-panel .action-btn:nth-child(2) { background: linear-gradient(90deg,#7c3aed,#9333ea) !important; }
+body.reference-skin .trading-actions-panel .action-btn:nth-child(3) { background: linear-gradient(90deg,#e11d48,#f43f5e) !important; }
+body.reference-skin .trading-actions-panel .action-btn:nth-child(4) { background: linear-gradient(90deg,#f97316,#ef4444) !important; }
+body.reference-skin .trading-actions-panel .action-btn:nth-child(5) { background: linear-gradient(90deg,#dc2626,#b91c1c) !important; }
+
+body.reference-skin #sequenceDiffersBtn { background: linear-gradient(90deg,#f97316,#ef4444) !important; }
+body.reference-skin #manualTradeBtn { background: linear-gradient(90deg,#10b981,#14b8a6) !important; color:#052826 !important; }
+body.reference-skin #autoDiffersBtn { background: linear-gradient(90deg,#4f46e5,#7c3aed) !important; }
+body.reference-skin #autoStrongToggleBtn { background: linear-gradient(90deg,#0ea5e9,#2563eb) !important; }
+body.reference-skin #customBurstBtn { background: linear-gradient(90deg,#eab308,#f59e0b) !important; color:#2b1f00 !important; }
+body.reference-skin #killerBtn { background: linear-gradient(90deg,#f59e0b,#ea580c) !important; }
+
+body.reference-skin #predictionDigits {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+body.reference-skin .prediction-cell {
+  background: linear-gradient(180deg, rgba(15, 36, 70, .96), rgba(12, 30, 58, .96)) !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(112, 147, 215, .26) !important;
+}
+
+body.reference-skin .prediction-cell.selected {
+  background: linear-gradient(180deg, rgba(26, 90, 214, .95), rgba(37, 99, 235, .95)) !important;
+}
+
+body.reference-skin .history-panel,
+body.reference-skin .learning-panel,
+body.reference-skin .theme-panel {
+  opacity: .55 !important;
+}
+
+@media (max-width: 1100px) {
+  body.reference-skin .trade-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  body.reference-skin .right-column,
+  body.reference-skin .left-column {
+    order: initial !important;
+  }
+}

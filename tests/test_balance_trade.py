@@ -1,13 +1,19 @@
 import requests
+import time
 
 BASE = 'http://localhost:3000'
-ADMIN = {"username": "Anthony Jones", "password": "Timeline@337"}
 
 
 def get_token():
-    resp = requests.post(f'{BASE}/token', data=ADMIN)
+    username = f"baltest_{int(time.time() * 1000)}"
+    password = "Pass1234"
+
+    signup = requests.post(f'{BASE}/api/signup', json={"username": username, "password": password})
+    assert signup.status_code in (200, 201), signup.text
+
+    resp = requests.post(f'{BASE}/api/login', json={"username": username, "password": password})
     assert resp.status_code == 200
-    return resp.json()['access_token']
+    return resp.json()['token']
 
 
 def test_single_trade_updates_balance():
