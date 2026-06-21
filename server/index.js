@@ -10,7 +10,7 @@ import { DELIVERY_PRODUCTS } from './catalog.js';
 dotenv.config();
 
 const app = express();
-const PORT = Number(process.env.API_PORT || 8787);
+const PORT = Number(process.env.PORT || process.env.API_PORT || 8787);
 const PAYPAL_MODE = process.env.PAYPAL_MODE || 'live';
 const PAYPAL_BUSINESS_EMAIL = process.env.PAYPAL_BUSINESS_EMAIL || 'ajones60155@gmail.com';
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'change-me-now';
