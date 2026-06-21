@@ -1,70 +1,212 @@
-# GitHub Codespaces ♥️ React
+# Digital Marketplace + PayPal Revenue Stack
 
-Welcome to your shiny new Codespace running React! We've got everything fired up and running for you to explore React.
+This project is now a full digital product marketplace with:
 
-You've got a blank canvas to work on from a git perspective as well. There's a single initial commit with the what you're seeing right now - where you go from here is up to you!
+- Product catalog and per-product pricing
+- PayPal checkout links routed to `ajones60155@gmail.com`
+- PayPal IPN verification endpoint (server)
+- Paid order ledger
+- Automatic delivery emails (SMTP)
+- Owner sales dashboard API + frontend panel
+- Affiliate click tracking with referral attribution
+- CSV exports for orders, leads, and affiliate performance
+- Manual sequence email sender endpoint (welcome, recovery, ascension)
 
-Everything you do here is contained within this one codespace. There is no repository on GitHub yet. If and when you’re ready you can click "Publish Branch" and we’ll create your repository and push up your project. If you were just exploring then and have no further need for this code then you can simply delete your codespace and it's gone forever.
+## Quick Start
 
-This project was bootstrapped for you with [Vite](https://vitejs.dev/).
+1. Install dependencies:
 
-## Available Scripts
+```bash
+npm install
+```
 
-In the project directory, you can run:
+2. Create your environment file:
 
-### `npm start`
+```bash
+cp .env.example .env
+```
 
-We've already run this for you in the `Codespaces: server` terminal window below. If you need to stop the server for any reason you can just run `npm start` again to bring it back online.
+3. Update `.env` values:
 
-Runs the app in the development mode.\
-Open [http://localhost:3000/](http://localhost:3000/) in the built-in Simple Browser (`Cmd/Ctrl + Shift + P > Simple Browser: Show`) to view your running application.
+- `PAYPAL_MODE=sandbox` for testing, `live` for production
+- `PAYPAL_BUSINESS_EMAIL=ajones60155@gmail.com`
+- `ADMIN_TOKEN` to a strong private token
+- `ADMIN_OWNER_NAME` and `VITE_ADMIN_OWNER_USERNAME` set to your admin display name
+- SMTP values for delivery emails (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`)
 
-The page will reload automatically when you make changes.\
-You may also see any lint errors in the console.
+4. Start web + API together:
 
-### `npm test`
+```bash
+npm start
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Frontend runs on `http://localhost:3000` and API runs on `http://localhost:8787`.
 
-### `npm run build`
+## Important PayPal Setup
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+To receive confirmed payments in your backend:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. In PayPal, ensure IPN is enabled for your account.
+2. Use a public HTTPS URL for IPN in production (not localhost).
+3. Point notifications to:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```text
+https://your-domain.com/api/paypal/ipn
+```
 
-## Learn More
+In local development, use a tunnel service and set:
 
-You can learn more in the [Vite documentation](https://vitejs.dev/guide/).
+- `VITE_API_BASE_URL` to the public tunnel URL
+- PayPal IPN destination to the same public URL
 
-To learn Vitest, a Vite-native testing framework, go to [Vitest documentation](https://vitest.dev/guide/)
+## Admin Dashboard API
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+Protected endpoints (token required via `?token=` or `x-admin-token`):
 
-### Code Splitting
+- `GET /api/admin/auth/check`
+- `GET /api/admin/metrics`
+- `GET /api/admin/orders`
+- `GET /api/admin/funnel`
+- `GET /api/admin/leads`
+- `GET /api/admin/affiliate-clicks`
 
-This section has moved here: [https://sambitsahoo.com/blog/vite-code-splitting-that-works.html](https://sambitsahoo.com/blog/vite-code-splitting-that-works.html)
+Example:
 
-### Analyzing the Bundle Size
+```bash
+curl "http://localhost:8787/api/admin/metrics?token=change-me-now"
+```
 
-This section has moved here: [https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer)
+## Accept Payments From Other Platforms Automatically
 
-### Making a Progressive Web App
+Use the platform payment API to generate secure PayPal checkout links for external platforms.
 
-This section has moved here: [https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf](https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf)
+Endpoint:
 
-### Advanced Configuration
+- `POST /api/payments/platform-link`
+- Header: `x-platform-key: YOUR_PLATFORM_API_KEY`
 
-This section has moved here: [https://vitejs.dev/guide/build.html#advanced-base-options](https://vitejs.dev/guide/build.html#advanced-base-options)
+Request body:
 
-### Deployment
+```json
+{
+	"platform": "shopify",
+	"itemName": "Starter Digital Bundle",
+	"itemNumber": "starter-bundle-001",
+	"amount": 29,
+	"currency": "USD",
+	"notifyUrl": "https://your-domain.com/api/paypal/ipn",
+	"returnUrl": "https://your-store.com/success",
+	"cancelUrl": "https://your-store.com/cancel"
+}
+```
 
-This section has moved here: [https://vitejs.dev/guide/build.html](https://vitejs.dev/guide/build.html)
+Example call:
 
-### Troubleshooting
+```bash
+curl -X POST "http://localhost:8787/api/payments/platform-link" \
+	-H "Content-Type: application/json" \
+	-H "x-platform-key: change-platform-key" \
+	-d '{
+		"platform": "linktree",
+		"itemName": "Creator Bundle",
+		"itemNumber": "creator-bundle-01",
+		"amount": 19,
+		"currency": "USD",
+		"notifyUrl": "https://your-domain.com/api/paypal/ipn"
+	}'
+```
 
-This section has moved here: [https://vitejs.dev/guide/troubleshooting.html](https://vitejs.dev/guide/troubleshooting.html)
+Use the returned `paypalUrl` on any platform button/link. Payments then flow into your PayPal account and IPN confirmations are tracked by your backend.
+
+## Affiliate Click Tracking
+
+Track referral link visits:
+
+- `POST /api/affiliate/click`
+
+Body:
+
+```json
+{
+	"code": "PARTNER01",
+	"page": "/",
+	"source": "instagram"
+}
+```
+
+Referral sales are automatically attributed when checkout URLs include `?ref=CODE`.
+
+## Email Sequence Sender
+
+Send sequence emails from backend SMTP:
+
+- `POST /api/email/sequence/send?token=YOUR_ADMIN_TOKEN`
+
+Body:
+
+```json
+{
+	"toEmail": "buyer@example.com",
+	"sequenceId": "welcome-sequence",
+	"firstName": "Alex"
+}
+```
+
+Supported `sequenceId` values:
+
+- `welcome-sequence`
+- `cart-recovery`
+- `buyer-ascension`
+
+## Deploy On Render
+
+This repo includes [render.yaml](render.yaml) for a one-service deploy:
+
+1. Push this repo to GitHub.
+2. In Render, create a new Blueprint and select this repo.
+3. Confirm environment variables:
+	1. `PAYPAL_MODE` (`sandbox` first, then `live`)
+	2. `PAYPAL_BUSINESS_EMAIL` (`ajones60155@gmail.com`)
+	3. `ADMIN_TOKEN` (strong secret)
+	4. SMTP credentials (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`)
+4. Deploy and verify `https://your-render-domain/api/health`.
+5. Set PayPal IPN notify URL to:
+
+```text
+https://your-render-domain/api/paypal/ipn
+```
+
+## Deploy On Railway
+
+This repo includes [railway.json](railway.json).
+
+1. Create a Railway project from this repo.
+2. Add required environment variables from [.env.example](.env.example).
+3. Deploy and verify `https://your-railway-domain/api/health`.
+4. Set PayPal IPN notify URL to:
+
+```text
+https://your-railway-domain/api/paypal/ipn
+```
+
+## Production Notes
+
+- API and frontend are served by the same Express process in production.
+- Frontend falls back to same-origin API calls automatically when hosted outside localhost.
+- Keep `ADMIN_TOKEN` private.
+- Keep `PLATFORM_API_KEY` private.
+- Replace placeholder download URLs in [server/catalog.js](server/catalog.js).
+
+## Testing and Build
+
+```bash
+npm test -- --run
+npm run build
+```
+
+## Security Notes
+
+- Keep `ADMIN_TOKEN` secret.
+- Use PayPal sandbox before going live.
+- Use app passwords for Gmail SMTP.
+- Replace placeholder download URLs in `server/catalog.js` with your real files.

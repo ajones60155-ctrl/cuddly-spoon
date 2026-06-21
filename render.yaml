@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: digital-market-api-web
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm run start:api
+    healthCheckPath: /api/health
+    envVars:
+      - key: API_PORT
+        value: 10000
+      - key: PAYPAL_MODE
+        value: sandbox
+      - key: PAYPAL_BUSINESS_EMAIL
+        value: ajones60155@gmail.com
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: ADMIN_OWNER_NAME
+        value: Anthony Jones
+      - key: VITE_ADMIN_OWNER_USERNAME
+        value: Anthony Jones
+      - key: DEFAULT_DOWNLOAD_URL
+        value: https://example.com/downloads/default-bundle.zip
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
