@@ -33,6 +33,7 @@ cp .env.example .env
 - `ADMIN_TOKEN` to a strong private token
 - `ADMIN_OWNER_NAME` and `VITE_ADMIN_OWNER_USERNAME` set to your admin display name
 - SMTP values for delivery emails (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`)
+- Optional tracking IDs: `VITE_GA_MEASUREMENT_ID` and `VITE_META_PIXEL_ID`
 
 4. Start web + API together:
 

@@ -481,6 +481,29 @@ app.post('/api/analytics/event', async (req, res) => {
   res.json({ ok: true });
 });
 
+app.get('/api/analytics/summary', async (_req, res) => {
+  const engagement = await readEngagement();
+  const topEvents = Object.entries(engagement.eventCounts)
+    .map(([eventType, count]) => ({ eventType, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 6);
+  const topProducts = Object.entries(engagement.productCounts)
+    .map(([productId, count]) => ({ productId, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
+
+  res.json({
+    ok: true,
+    updatedAt: engagement.updatedAt,
+    pageViews: engagement.eventCounts.page_view || 0,
+    checkoutClicks: engagement.eventCounts.product_checkout_click || 0,
+    quickViews: engagement.eventCounts.quick_view_open || 0,
+    leadCaptures: engagement.eventCounts.lead_capture || 0,
+    topEvents,
+    topProducts
+  });
+});
+
 app.post('/api/leads', async (req, res) => {
   const { email = '', source = 'website' } = req.body || {};
 

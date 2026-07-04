@@ -4,6 +4,8 @@ import './App.css';
 const PAYPAL_BUSINESS_EMAIL = 'ajones60155@gmail.com';
 const PAYPAL_CURRENCY = 'USD';
 const ADMIN_OWNER_USERNAME = import.meta.env.VITE_ADMIN_OWNER_USERNAME || 'Anthony Jones';
+const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || '';
+const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID || '';
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   (typeof window !== 'undefined' && window.location.hostname !== 'localhost'
@@ -191,6 +193,15 @@ const QUICK_START_STEPS = [
     detail: 'Track buyer actions, collect emails, and build repeat sales momentum.'
   }
 ];
+
+const EVENT_LABELS = {
+  page_view: 'Page Views',
+  product_checkout_click: 'Checkout Clicks',
+  quick_view_open: 'Quick Views',
+  lead_capture: 'Lead Captures',
+  catalog_search: 'Searches',
+  catalog_filter: 'Filter Taps'
+};
 
 const FAQS = [
   {
@@ -572,7 +583,7 @@ function App() {
   const [query, setQuery] = useState('');
   const [niche, setNiche] = useState('All');
   const [storeName, setStoreName] = useState('Brandglowdigital.com');
-  const [tagline, setTagline] = useState('High-demand digital products curated by AI for profitable global sales.');
+  const [tagline, setTagline] = useState('Instant-download digital products priced to convert with AI-assisted selling tools built in.');
   const [selectedProducts, setSelectedProducts] = useState(
     FREE_RESELL_PRODUCTS.map((item) => ({ ...item, listingPrice: item.suggestedPrice }))
   );
@@ -660,6 +671,7 @@ function App() {
   const [pricingStatus, setPricingStatus] = useState('');
   const [pricingSuggestions, setPricingSuggestions] = useState([]);
   const [isLoadingPricingSuggestions, setIsLoadingPricingSuggestions] = useState(false);
+  const [publicAnalyticsSummary, setPublicAnalyticsSummary] = useState(null);
 
   const allProducts = useMemo(
     () => applyPriceOverrides([...FREE_RESELL_PRODUCTS, ...customProducts], pricingOverrides),
@@ -1248,6 +1260,14 @@ function App() {
   };
 
   const trackAnalyticsEvent = async (eventType, details = {}) => {
+    if (typeof window !== 'undefined' && window.gtag) {
+      window.gtag('event', eventType, details);
+    }
+
+    if (typeof window !== 'undefined' && window.fbq) {
+      window.fbq('trackCustom', eventType, details);
+    }
+
     try {
       await fetch(`${API_BASE_URL}/api/analytics/event`, {
         method: 'POST',
@@ -1268,6 +1288,54 @@ function App() {
   useEffect(() => {
     trackFunnelEvent('visit');
     trackAnalyticsEvent('page_view', { context: 'homepage' });
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    if (GA_MEASUREMENT_ID && !window.gtag) {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+      document.head.appendChild(script);
+
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function gtag() {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag('js', new Date());
+      window.gtag('config', GA_MEASUREMENT_ID);
+    }
+
+    if (META_PIXEL_ID && !window.fbq) {
+      const pixelScript = document.createElement('script');
+      pixelScript.text = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?` +
+        `n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;` +
+        `n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;` +
+        `t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script',` +
+        `'https://connect.facebook.net/en_US/fbevents.js');fbq('init', '${META_PIXEL_ID}');fbq('track', 'PageView');`;
+      document.head.appendChild(pixelScript);
+    }
+  }, []);
+
+  useEffect(() => {
+    const loadPublicAnalyticsSummary = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/analytics/summary`);
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = await response.json();
+        setPublicAnalyticsSummary(payload);
+      } catch {
+        // Ignore analytics summary failures.
+      }
+    };
+
+    loadPublicAnalyticsSummary();
   }, []);
 
   useEffect(() => {
@@ -2377,7 +2445,7 @@ function App() {
       </section>
       <section className="global-sale-strip" aria-label="All products sale banner">
         <p>
-          All products are live and purchasable now. {activeDiscountPercent > 0 ? `${activeDiscountPercent}% off is active.` : 'Use a coupon for extra savings.'}
+          Instant-access digital products are live now. {activeDiscountPercent > 0 ? `${activeDiscountPercent}% off is active today.` : 'Use a coupon for extra savings.'}
         </p>
         <a
           href="#catalog"
@@ -2388,11 +2456,11 @@ function App() {
       </section>
 
       <section className="hero-panel">
-        <p className="eyebrow">Build Your Resell-Ready Digital Business</p>
-        <h1>Launch A High-Converting Digital Product Store People Want To Buy From</h1>
+        <p className="eyebrow">Sell Digital Products Faster</p>
+        <h1>Get buyers from first click to PayPal checkout with less friction</h1>
         <p>
-          Curate daily-demand digital products, price them smartly, and turn clicks into PayPal sales with
-          instant checkout links.
+          Browse conversion-ready digital offers, promote them with stronger copy, and route buyers into instant
+          checkout links that are already live.
         </p>
         <div className="trust-strip" aria-label="Store trust signals">
           {TRUST_SIGNALS.map((item) => (
@@ -2515,13 +2583,65 @@ function App() {
         ))}
       </section>
 
+      {publicAnalyticsSummary ? (
+        <section className="activity-panel" aria-label="Live store activity">
+          <div>
+            <p className="eyebrow">Live Store Activity</p>
+            <h2>See what visitors are doing on the storefront</h2>
+          </div>
+          <div className="activity-grid">
+            <article>
+              <strong>{publicAnalyticsSummary.pageViews || 0}</strong>
+              <span>Page views tracked</span>
+            </article>
+            <article>
+              <strong>{publicAnalyticsSummary.checkoutClicks || 0}</strong>
+              <span>Checkout clicks tracked</span>
+            </article>
+            <article>
+              <strong>{publicAnalyticsSummary.quickViews || 0}</strong>
+              <span>Quick views opened</span>
+            </article>
+            <article>
+              <strong>{publicAnalyticsSummary.leadCaptures || 0}</strong>
+              <span>Lead captures recorded</span>
+            </article>
+          </div>
+          <div className="activity-details-grid">
+            <article>
+              <h3>Popular interactions</h3>
+              <ul>
+                {(publicAnalyticsSummary.topEvents || []).slice(0, 4).map((item) => (
+                  <li key={`event-${item.eventType}`}>
+                    <strong>{EVENT_LABELS[item.eventType] || item.eventType}</strong> {item.count}
+                  </li>
+                ))}
+              </ul>
+            </article>
+            <article>
+              <h3>Most viewed products</h3>
+              <ul>
+                {(publicAnalyticsSummary.topProducts || []).slice(0, 4).map((item) => {
+                  const product = allProducts.find((candidate) => candidate.id === item.productId);
+                  return (
+                    <li key={`product-${item.productId}`}>
+                      <strong>{product?.name || item.productId}</strong> {item.count}
+                    </li>
+                  );
+                })}
+              </ul>
+            </article>
+          </div>
+        </section>
+      ) : null}
+
       <section className="lead-panel" aria-label="Lead magnet signup">
         <div>
           <p className="eyebrow">Free Lead Magnet</p>
-          <h2>Get The Daily Seller Starter Kit</h2>
+          <h2>Get the Daily Seller Starter Kit</h2>
           <p>
-            Capture more buyers with a free mini-bundle strategy. Grab the template list and launch your first
-            conversion funnel today.
+            Get a faster start with a simple free-offer strategy, starter funnel ideas, and product positioning
+            prompts you can use immediately.
           </p>
         </div>
         <form onSubmit={captureLead}>
