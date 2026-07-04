@@ -20,7 +20,19 @@ const ORDERS_PATH = path.resolve('server/data/orders.json');
 const FUNNEL_PATH = path.resolve('server/data/funnel.json');
 const LEADS_PATH = path.resolve('server/data/leads.json');
 const AFFILIATE_CLICKS_PATH = path.resolve('server/data/affiliate_clicks.json');
+const PRICING_PATH = path.resolve('server/data/pricing.json');
 const DIST_PATH = path.resolve('dist');
+
+const DEFAULT_PRICES = {
+  'reels-hook-pack': 9,
+  'canva-story-pack': 11,
+  'notion-daily-planner': 12,
+  'resume-cover-bundle': 9,
+  'budget-sheet-pack': 8,
+  'thumbnail-asset-vault': 10,
+  'podcast-audio-pack': 7,
+  'belly-fat-reset-blueprint': 11
+};
 
 const paypalVerifyUrl =
   PAYPAL_MODE === 'sandbox'
@@ -85,6 +97,41 @@ const readAffiliateClicks = async () => {
 
 const writeAffiliateClicks = async (clicks) => {
   await fsPromises.writeFile(AFFILIATE_CLICKS_PATH, `${JSON.stringify(clicks, null, 2)}\n`, 'utf8');
+};
+
+const normalizePrice = (value, fallback = 9) => {
+  const parsed = Number.parseFloat(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return Number(fallback);
+  }
+
+  return Number(parsed.toFixed(2));
+};
+
+const readPricing = async () => {
+  try {
+    const raw = await fsPromises.readFile(PRICING_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || !parsed.prices || typeof parsed.prices !== 'object') {
+      return { prices: { ...DEFAULT_PRICES }, updatedAt: '' };
+    }
+
+    const normalizedPrices = { ...DEFAULT_PRICES };
+    Object.entries(parsed.prices).forEach(([itemId, value]) => {
+      normalizedPrices[itemId] = normalizePrice(value, normalizedPrices[itemId] || 9);
+    });
+
+    return {
+      prices: normalizedPrices,
+      updatedAt: parsed.updatedAt || ''
+    };
+  } catch {
+    return { prices: { ...DEFAULT_PRICES }, updatedAt: '' };
+  }
+};
+
+const writePricing = async (pricing) => {
+  await fsPromises.writeFile(PRICING_PATH, `${JSON.stringify(pricing, null, 2)}\n`, 'utf8');
 };
 
 const getDownloadUrl = (itemNumber) => {
@@ -213,6 +260,83 @@ const validateIpnPayload = async (rawPayload) => {
 };
 
 const toMoney = (value) => Number.parseFloat(value || '0') || 0;
+
+const buildPricingSuggestions = ({ prices, orders, funnel }) => {
+  const visits = Number(funnel?.visits || 0);
+  const sales = Number(funnel?.sales || 0);
+  const conversionRate = visits > 0 ? (sales / visits) * 100 : 0;
+
+  const orderStats = orders.reduce((acc, order) => {
+    const key = order.itemNumber;
+    if (!key) {
+      return acc;
+    }
+
+    if (!acc[key]) {
+      acc[key] = {
+        salesCount: 0,
+        revenue: 0
+      };
+    }
+
+    acc[key].salesCount += 1;
+    acc[key].revenue += toMoney(order.amount);
+    return acc;
+  }, {});
+
+  return Object.entries(prices).map(([itemId, currentPrice]) => {
+    const stat = orderStats[itemId] || { salesCount: 0, revenue: 0 };
+    const salesCount = stat.salesCount;
+    const avgPaid = salesCount > 0 ? stat.revenue / salesCount : 0;
+    let multiplier = 1;
+    let reason = 'Price is stable with current demand signals.';
+    let confidence = 'medium';
+
+    if (salesCount >= 5 && conversionRate >= 2.5) {
+      multiplier = 1.1;
+      reason = 'Strong sales volume with healthy conversion. Test a moderate increase.';
+      confidence = 'high';
+    } else if (salesCount >= 2 && conversionRate < 1.5) {
+      multiplier = 0.93;
+      reason = 'Some sales but overall conversion is low. Test a slight price drop to improve checkout rate.';
+      confidence = 'medium';
+    } else if (salesCount === 0 && visits >= 25) {
+      multiplier = 0.85;
+      reason = 'Traffic is present without conversions. Lowering price can reduce purchase friction.';
+      confidence = 'high';
+    } else if (salesCount === 1 && visits >= 20) {
+      multiplier = 0.95;
+      reason = 'Early traction with low conversion. A small discount may unlock more first buyers.';
+      confidence = 'medium';
+    }
+
+    if (avgPaid > 0 && avgPaid > currentPrice * 1.05) {
+      multiplier = Math.max(multiplier, 1.08);
+      reason = 'Buyers already accept a higher paid average. You can likely raise base price safely.';
+      confidence = 'high';
+    }
+
+    const suggestedPrice = normalizePrice(currentPrice * multiplier, currentPrice);
+    const expectedLift =
+      suggestedPrice < currentPrice
+        ? 'Expected conversion lift from lower purchase friction.'
+        : suggestedPrice > currentPrice
+          ? 'Expected revenue lift with stable demand.'
+          : 'Maintain current price while collecting more data.';
+
+    return {
+      itemId,
+      currentPrice: normalizePrice(currentPrice),
+      suggestedPrice,
+      salesCount,
+      avgPaid: normalizePrice(avgPaid, 0),
+      conversionRate: Number(conversionRate.toFixed(2)),
+      confidence,
+      reason,
+      expectedLift
+    };
+  });
+};
 
 const buildPayPalCheckoutUrl = ({
   itemName,
@@ -686,6 +810,86 @@ app.post('/api/email/sequence/send', adminGuard, async (req, res) => {
   });
 
   res.json({ ok: true, sent: true, sequenceId });
+});
+
+app.get('/api/pricing', async (_req, res) => {
+  const pricing = await readPricing();
+  res.json({ ok: true, ...pricing });
+});
+
+app.get('/api/admin/pricing', adminGuard, async (_req, res) => {
+  const pricing = await readPricing();
+  res.json({ ok: true, ...pricing });
+});
+
+app.post('/api/admin/pricing', adminGuard, async (req, res) => {
+  const { itemId = '', price } = req.body || {};
+  const normalizedItemId = String(itemId).trim();
+
+  if (!normalizedItemId) {
+    res.status(400).json({ ok: false, error: 'itemId is required' });
+    return;
+  }
+
+  const nextPrice = normalizePrice(price, NaN);
+  if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+    res.status(400).json({ ok: false, error: 'price must be a number greater than 0' });
+    return;
+  }
+
+  const pricing = await readPricing();
+  pricing.prices[normalizedItemId] = nextPrice;
+  pricing.updatedAt = new Date().toISOString();
+  await writePricing(pricing);
+
+  res.json({ ok: true, ...pricing, itemId: normalizedItemId, price: nextPrice });
+});
+
+app.post('/api/admin/pricing/suggestions', adminGuard, async (_req, res) => {
+  const [pricing, orders, funnel] = await Promise.all([readPricing(), readOrders(), readFunnel()]);
+  const suggestions = buildPricingSuggestions({ prices: pricing.prices, orders, funnel });
+
+  res.json({
+    ok: true,
+    generatedAt: new Date().toISOString(),
+    funnel: {
+      visits: funnel.visits || 0,
+      sales: funnel.sales || 0,
+      conversionRate: Number(((funnel.visits || 0) > 0 ? ((funnel.sales || 0) / funnel.visits) * 100 : 0).toFixed(2))
+    },
+    suggestions
+  });
+});
+
+app.post('/api/admin/pricing/apply-suggestions', adminGuard, async (req, res) => {
+  const { minConfidence = 'medium' } = req.body || {};
+  const confidenceRank = { low: 1, medium: 2, high: 3 };
+  const threshold = confidenceRank[minConfidence] || confidenceRank.medium;
+
+  const [pricing, orders, funnel] = await Promise.all([readPricing(), readOrders(), readFunnel()]);
+  const suggestions = buildPricingSuggestions({ prices: pricing.prices, orders, funnel });
+
+  const applied = [];
+  suggestions.forEach((item) => {
+    if ((confidenceRank[item.confidence] || 0) < threshold) {
+      return;
+    }
+
+    if (item.suggestedPrice !== item.currentPrice) {
+      pricing.prices[item.itemId] = item.suggestedPrice;
+      applied.push({
+        itemId: item.itemId,
+        oldPrice: item.currentPrice,
+        newPrice: item.suggestedPrice,
+        confidence: item.confidence
+      });
+    }
+  });
+
+  pricing.updatedAt = new Date().toISOString();
+  await writePricing(pricing);
+
+  res.json({ ok: true, appliedCount: applied.length, applied, pricing });
 });
 
 app.get('/api/admin/metrics', adminGuard, async (_req, res) => {

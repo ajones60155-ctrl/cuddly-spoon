@@ -205,6 +205,21 @@ const getDemandScore = (demand) => {
 
 const fmtMoney = (value) => `$${Number(value || 0).toFixed(2)}`;
 
+const applyPriceOverrides = (products, overrides) =>
+  products.map((item) => {
+    const rawOverride = overrides?.[item.id];
+    const parsedOverride = Number.parseFloat(rawOverride);
+
+    if (Number.isFinite(parsedOverride) && parsedOverride > 0) {
+      return {
+        ...item,
+        suggestedPrice: Number(parsedOverride.toFixed(2))
+      };
+    }
+
+    return item;
+  });
+
 const defaultFunnel = {
   visits: 0,
   checkoutClicks: 0,
@@ -605,8 +620,15 @@ function App() {
   const [aiCreatedStatus, setAiCreatedStatus] = useState('');
   const [adPushStatus, setAdPushStatus] = useState('');
   const [adPushResults, setAdPushResults] = useState([]);
+  const [pricingOverrides, setPricingOverrides] = useState({});
+  const [pricingStatus, setPricingStatus] = useState('');
+  const [pricingSuggestions, setPricingSuggestions] = useState([]);
+  const [isLoadingPricingSuggestions, setIsLoadingPricingSuggestions] = useState(false);
 
-  const allProducts = useMemo(() => [...FREE_RESELL_PRODUCTS, ...customProducts], [customProducts]);
+  const allProducts = useMemo(
+    () => applyPriceOverrides([...FREE_RESELL_PRODUCTS, ...customProducts], pricingOverrides),
+    [customProducts, pricingOverrides]
+  );
   const uniqueNiches = ['All', ...new Set(allProducts.map((item) => item.niche))];
 
   // Track test performance
@@ -1194,6 +1216,26 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const loadLivePricing = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/pricing`);
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = await response.json();
+        if (payload?.prices && typeof payload.prices === 'object') {
+          setPricingOverrides(payload.prices);
+        }
+      } catch {
+        // Ignore pricing fetch failures and continue using local defaults.
+      }
+    };
+
+    loadLivePricing();
+  }, []);
+
+  useEffect(() => {
     const savedToken = localStorage.getItem('brandglow-admin-token');
     if (savedToken) {
       setAdminToken(savedToken);
@@ -1419,11 +1461,13 @@ function App() {
         const existing = prev.find((p) => p.id === item.id);
         return {
           ...item,
-          listingPrice: existing ? existing.listingPrice : item.suggestedPrice
+          listingPrice: Number(existing?.listingPrice || item.suggestedPrice) > 0
+            ? Number(existing?.listingPrice || item.suggestedPrice)
+            : item.suggestedPrice
         };
       })
     );
-  }, [customProducts]);
+  }, [allProducts]);
 
   useEffect(() => {
     const carouselTimer = setInterval(() => {
@@ -1671,9 +1715,158 @@ function App() {
   ]);
 
   const updateListingPrice = (id, newPrice) => {
+    const parsed = Number.parseFloat(newPrice);
     setSelectedProducts((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, listingPrice: Number(newPrice) || 0 } : item))
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, listingPrice: Number.isFinite(parsed) && parsed > 0 ? parsed : 0 }
+          : item
+      )
     );
+  };
+
+  const savePriceUpdate = async (itemId, price) => {
+    if (!adminToken.trim()) {
+      setPricingStatus('Add your admin token before saving pricing changes.');
+      return;
+    }
+
+    const nextPrice = Number.parseFloat(price);
+    if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+      setPricingStatus('Price must be greater than 0.');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/admin/pricing?token=${encodeURIComponent(adminToken.trim())}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ itemId, price: nextPrice })
+      });
+
+      if (!response.ok) {
+        throw new Error('Could not save this price. Check token/API and retry.');
+      }
+
+      const payload = await response.json();
+      if (payload?.prices && typeof payload.prices === 'object') {
+        setPricingOverrides(payload.prices);
+      }
+
+      setPricingStatus('Price updated successfully.');
+    } catch (error) {
+      setPricingStatus(error.message || 'Could not save this price.');
+    }
+  };
+
+  const saveAllPricingChanges = async () => {
+    if (!adminToken.trim()) {
+      setPricingStatus('Add your admin token before saving pricing changes.');
+      return;
+    }
+
+    setPricingStatus('Saving all product prices...');
+
+    let updatedCount = 0;
+    for (const item of selectedProducts) {
+      const nextPrice = Number.parseFloat(item.listingPrice);
+      if (!Number.isFinite(nextPrice) || nextPrice <= 0) {
+        continue;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/admin/pricing?token=${encodeURIComponent(adminToken.trim())}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ itemId: item.id, price: nextPrice })
+        });
+
+        if (response.ok) {
+          const payload = await response.json();
+          if (payload?.prices && typeof payload.prices === 'object') {
+            setPricingOverrides(payload.prices);
+          }
+          updatedCount += 1;
+        }
+      } catch {
+        // Continue so one failed item does not block all remaining updates.
+      }
+    }
+
+    setPricingStatus(`Saved ${updatedCount} product prices.`);
+  };
+
+  const loadPricingSuggestions = async () => {
+    if (!adminToken.trim()) {
+      setPricingStatus('Add your admin token before loading AI pricing suggestions.');
+      return;
+    }
+
+    setIsLoadingPricingSuggestions(true);
+    setPricingStatus('Generating smart pricing suggestions...');
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/admin/pricing/suggestions?token=${encodeURIComponent(adminToken.trim())}`,
+        {
+          method: 'POST'
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not generate pricing suggestions.');
+      }
+
+      const payload = await response.json();
+      const suggestions = Array.isArray(payload?.suggestions) ? payload.suggestions : [];
+      setPricingSuggestions(suggestions);
+      setPricingStatus(`AI generated ${suggestions.length} pricing suggestions.`);
+    } catch (error) {
+      setPricingStatus(error.message || 'Could not generate pricing suggestions.');
+      setPricingSuggestions([]);
+    } finally {
+      setIsLoadingPricingSuggestions(false);
+    }
+  };
+
+  const applySuggestedPricing = async () => {
+    if (!adminToken.trim()) {
+      setPricingStatus('Add your admin token before applying AI suggestions.');
+      return;
+    }
+
+    setPricingStatus('Applying high-confidence pricing suggestions...');
+
+    try {
+      const response = await fetch(
+        `${API_BASE_URL}/api/admin/pricing/apply-suggestions?token=${encodeURIComponent(adminToken.trim())}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ minConfidence: 'medium' })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error('Could not apply AI suggestions.');
+      }
+
+      const payload = await response.json();
+      if (payload?.pricing?.prices && typeof payload.pricing.prices === 'object') {
+        setPricingOverrides(payload.pricing.prices);
+      }
+
+      setPricingStatus(`Applied ${payload.appliedCount || 0} AI pricing updates.`);
+      await loadPricingSuggestions();
+    } catch (error) {
+      setPricingStatus(error.message || 'Could not apply AI suggestions.');
+    }
   };
 
   const addCustomProduct = () => {
@@ -2976,6 +3169,14 @@ function App() {
           <p className="small-copy">
             Live products: {selectedProducts.length}
           </p>
+          <div className="hero-cta-row">
+            <button type="button" onClick={saveAllPricingChanges}>Save All Prices</button>
+            <button type="button" onClick={loadPricingSuggestions} disabled={isLoadingPricingSuggestions}>
+              {isLoadingPricingSuggestions ? 'Analyzing...' : 'Get AI Price Suggestions'}
+            </button>
+            <button type="button" onClick={applySuggestedPricing}>Apply AI Suggestions</button>
+          </div>
+          {pricingStatus ? <p className="small-copy">{pricingStatus}</p> : null}
           <div className="preview-list">
             {selectedProducts.map((item) => (
               <label key={item.id} className="price-chip">
@@ -2986,12 +3187,33 @@ function App() {
                   value={item.listingPrice}
                   onChange={(event) => updateListingPrice(item.id, event.target.value)}
                 />
+                <button type="button" onClick={() => savePriceUpdate(item.id, item.listingPrice)}>
+                  Save Price
+                </button>
                 <a href={createPayPalCheckoutUrl(item, item.listingPrice)} target="_blank" rel="noreferrer">
                   PayPal checkout link ({fmtMoney(item.listingPrice)})
                 </a>
               </label>
             ))}
           </div>
+          {pricingSuggestions.length > 0 ? (
+            <div className="faq-list">
+              {pricingSuggestions.map((item) => {
+                const product = allProducts.find((candidate) => candidate.id === item.itemId);
+                return (
+                  <article key={`pricing-suggestion-${item.itemId}`}>
+                    <p>
+                      <strong>{product?.name || item.itemId}</strong>
+                    </p>
+                    <p>
+                      Current: {fmtMoney(item.currentPrice)} | Suggested: {fmtMoney(item.suggestedPrice)} | Confidence: {item.confidence}
+                    </p>
+                    <p>{item.reason}</p>
+                  </article>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
 
         <p className="small-copy">
