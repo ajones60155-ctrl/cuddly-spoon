@@ -9,6 +9,7 @@ This project is now a full digital product marketplace with:
 - Automatic delivery emails (SMTP)
 - Owner sales dashboard API + frontend panel
 - Affiliate click tracking with referral attribution
+- Reseller commission tracking for referral-tagged sales
 - CSV exports for orders, leads, and affiliate performance
 - Manual sequence email sender endpoint (welcome, recovery, ascension)
 
@@ -32,6 +33,7 @@ cp .env.example .env
 - `PAYPAL_BUSINESS_EMAIL=ajones60155@gmail.com`
 - `ADMIN_TOKEN` to a strong private token
 - `ADMIN_OWNER_NAME` and `VITE_ADMIN_OWNER_USERNAME` set to your admin display name
+- `OWNER_RESELL_COMMISSION_RATE` to your desired commission percentage on reseller-tagged sales (default `20`)
 - SMTP values for delivery emails (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`)
 - Optional tracking IDs: `VITE_GA_MEASUREMENT_ID` and `VITE_META_PIXEL_ID`
 
@@ -70,6 +72,7 @@ Protected endpoints (token required via `?token=` or `x-admin-token`):
 - `GET /api/admin/funnel`
 - `GET /api/admin/leads`
 - `GET /api/admin/affiliate-clicks`
+- `GET /api/admin/reseller-commissions`
 
 Example:
 
@@ -119,6 +122,16 @@ curl -X POST "http://localhost:8787/api/payments/platform-link" \
 
 Use the returned `paypalUrl` on any platform button/link. Payments then flow into your PayPal account and IPN confirmations are tracked by your backend.
 
+Optional request field for reseller attribution:
+
+```json
+{
+	"refCode": "RESELLER01"
+}
+```
+
+When `refCode` is included, backend stores the reseller tag on paid orders and calculates owner commission using `OWNER_RESELL_COMMISSION_RATE`.
+
 ## Affiliate Click Tracking
 
 Track referral link visits:
@@ -136,6 +149,23 @@ Body:
 ```
 
 Referral sales are automatically attributed when checkout URLs include `?ref=CODE`.
+
+## Reseller Commission Model
+
+- Your commission is calculated only for sales that include a reseller reference code (`ref=CODE` in checkout custom payload).
+- Commission per order uses:
+
+$$
+	ext{ownerCommission} = \text{orderAmount} \times \frac{\text{OWNER\_RESELL\_COMMISSION\_RATE}}{100}
+$$
+
+- View totals and per-reseller commission due via:
+
+```bash
+curl "http://localhost:8787/api/admin/reseller-commissions?token=change-me-now"
+```
+
+Important: To enforce commission reliably, reseller transactions must use your tracked checkout links so the referral code is included.
 
 ## Email Sequence Sender
 

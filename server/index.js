@@ -16,6 +16,10 @@ const PAYPAL_BUSINESS_EMAIL = process.env.PAYPAL_BUSINESS_EMAIL || 'ajones60155@
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'change-me-now';
 const ADMIN_OWNER_NAME = process.env.ADMIN_OWNER_NAME || 'Anthony Jones';
 const PLATFORM_API_KEY = process.env.PLATFORM_API_KEY || 'change-platform-key';
+const OWNER_RESELL_COMMISSION_RATE = Math.min(
+  100,
+  Math.max(0, Number.parseFloat(process.env.OWNER_RESELL_COMMISSION_RATE || '20') || 20)
+);
 const DATA_DIR = path.resolve(process.env.DATA_DIR || 'server/runtime-data');
 const SEED_DATA_DIR = path.resolve('server/data');
 const ORDERS_PATH = path.join(DATA_DIR, 'orders.json');
@@ -276,13 +280,36 @@ const parseExpectedAmountFromCustom = (customValue) => {
     return null;
   }
 
-  const parts = String(customValue).split('|');
-  if (parts.length < 2) {
-    return null;
+  const parts = String(customValue)
+    .split('|')
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  for (let idx = parts.length - 1; idx >= 0; idx -= 1) {
+    const parsed = Number.parseFloat(parts[idx]);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
   }
 
-  const parsed = Number.parseFloat(parts[1]);
-  return Number.isFinite(parsed) ? parsed : null;
+  return null;
+};
+
+const parseRefCodeFromCustom = (customValue) => {
+  if (!customValue) {
+    return '';
+  }
+
+  const match = String(customValue).match(/(?:^|[|&])ref=([a-zA-Z0-9_-]+)/i);
+  return match ? match[1].trim().toUpperCase() : '';
+};
+
+const calcOwnerResellCommission = (amount, resellerCode) => {
+  if (!resellerCode) {
+    return 0;
+  }
+
+  return Number((toMoney(amount) * (OWNER_RESELL_COMMISSION_RATE / 100)).toFixed(2));
 };
 
 const sendOwnerIntegrityAlert = async ({ subject, details }) => {
@@ -616,7 +643,8 @@ app.post('/api/payments/platform-link', platformGuard, (req, res) => {
     currency = 'USD',
     returnUrl,
     cancelUrl,
-    notifyUrl
+    notifyUrl,
+    refCode = ''
   } = req.body || {};
 
   if (!itemName || !itemNumber || !amount) {
@@ -624,7 +652,10 @@ app.post('/api/payments/platform-link', platformGuard, (req, res) => {
     return;
   }
 
-  const custom = `${platform}|${itemNumber}|${toMoney(amount).toFixed(2)}`;
+  const normalizedRefCode = String(refCode).trim().toUpperCase();
+  const custom = normalizedRefCode
+    ? `${platform}|${itemNumber}|${toMoney(amount).toFixed(2)}|ref=${normalizedRefCode}`
+    : `${platform}|${itemNumber}|${toMoney(amount).toFixed(2)}`;
   const paypalUrl = buildPayPalCheckoutUrl({
     itemName,
     itemNumber,
@@ -639,6 +670,7 @@ app.post('/api/payments/platform-link', platformGuard, (req, res) => {
   res.json({
     ok: true,
     platform,
+    refCode: normalizedRefCode,
     paypalUrl,
     htmlButton: `<a href="${paypalUrl}" target="_blank" rel="noreferrer noopener">Pay with PayPal</a>`,
     markdownLink: `[Pay with PayPal](${paypalUrl})`
@@ -681,9 +713,12 @@ app.post('/api/paypal/ipn', express.text({ type: 'application/x-www-form-urlenco
     const itemNumber = ipnData.get('item_number') || 'unknown-item';
     const itemName = ipnData.get('item_name') || DELIVERY_PRODUCTS[itemNumber]?.name || 'Digital product';
     const grossAmount = toMoney(ipnData.get('mc_gross'));
-    const expectedAmount = parseExpectedAmountFromCustom(ipnData.get('custom') || '');
+    const customValue = ipnData.get('custom') || '';
+    const expectedAmount = parseExpectedAmountFromCustom(customValue);
     const amountMismatch = Number.isFinite(expectedAmount) && Math.abs(grossAmount - expectedAmount) > 0.01;
     const orders = await readOrders();
+    const resellerCode = parseRefCodeFromCustom(customValue);
+    const ownerCommissionAmount = calcOwnerResellCommission(grossAmount, resellerCode);
 
     if (orders.some((order) => order.txnId === txnId)) {
       res.json({ ok: true, duplicate: true });
@@ -700,7 +735,10 @@ app.post('/api/paypal/ipn', express.text({ type: 'application/x-www-form-urlenco
       payerFirstName: ipnData.get('first_name') || '',
       payerLastName: ipnData.get('last_name') || '',
       paidAt: ipnData.get('payment_date') || new Date().toISOString(),
-      custom: ipnData.get('custom') || '',
+      custom: customValue,
+      resellerCode,
+      ownerCommissionRate: OWNER_RESELL_COMMISSION_RATE,
+      ownerCommissionAmount,
       downloadUrl: getDownloadUrl(itemNumber),
       status: amountMismatch ? 'paid_flagged' : 'paid'
     };
@@ -924,6 +962,61 @@ app.get('/api/admin/affiliate-clicks', adminGuard, async (_req, res) => {
   });
 });
 
+app.get('/api/admin/reseller-commissions', adminGuard, async (_req, res) => {
+  const orders = await readOrders();
+  const resellerOrders = orders.filter((order) => {
+    if (order.resellerCode) {
+      return true;
+    }
+
+    return Boolean(parseRefCodeFromCustom(order.custom || ''));
+  });
+
+  const summaryMap = resellerOrders.reduce((acc, order) => {
+    const code = order.resellerCode || parseRefCodeFromCustom(order.custom || '');
+    if (!code) {
+      return acc;
+    }
+
+    if (!acc[code]) {
+      acc[code] = {
+        code,
+        salesCount: 0,
+        revenue: 0,
+        ownerCommissionDue: 0
+      };
+    }
+
+    acc[code].salesCount += 1;
+    acc[code].revenue += toMoney(order.amount);
+    acc[code].ownerCommissionDue +=
+      Number.isFinite(Number(order.ownerCommissionAmount)) && Number(order.ownerCommissionAmount) > 0
+        ? Number(order.ownerCommissionAmount)
+        : calcOwnerResellCommission(order.amount, code);
+    return acc;
+  }, {});
+
+  const byReseller = Object.values(summaryMap)
+    .map((item) => ({
+      ...item,
+      revenue: Number(item.revenue.toFixed(2)),
+      ownerCommissionDue: Number(item.ownerCommissionDue.toFixed(2))
+    }))
+    .sort((a, b) => b.ownerCommissionDue - a.ownerCommissionDue);
+
+  const totalResellerSalesRevenue = byReseller.reduce((sum, item) => sum + item.revenue, 0);
+  const totalOwnerCommissionDue = byReseller.reduce((sum, item) => sum + item.ownerCommissionDue, 0);
+
+  res.json({
+    ok: true,
+    ownerCommissionRatePercent: OWNER_RESELL_COMMISSION_RATE,
+    totalResellerSalesRevenue: Number(totalResellerSalesRevenue.toFixed(2)),
+    totalOwnerCommissionDue: Number(totalOwnerCommissionDue.toFixed(2)),
+    byReseller,
+    recentResellerOrders: resellerOrders.slice(0, 25)
+  });
+});
+
 app.get('/api/admin/engagement', adminGuard, async (_req, res) => {
   const engagement = await readEngagement();
   const topEvents = Object.entries(engagement.eventCounts)
@@ -1078,25 +1171,27 @@ app.get('/api/admin/metrics', adminGuard, async (_req, res) => {
     .slice(0, 5);
 
   const affiliateMap = orders.reduce((acc, order) => {
-    const custom = order.custom || '';
-    const refMatch = custom.match(/ref=([a-zA-Z0-9_-]+)/);
+    const code = order.resellerCode || parseRefCodeFromCustom(order.custom || '');
 
-    if (!refMatch) {
+    if (!code) {
       return acc;
     }
-
-    const code = refMatch[1];
 
     if (!acc[code]) {
       acc[code] = {
         code,
         salesCount: 0,
-        revenue: 0
+        revenue: 0,
+        ownerCommissionDue: 0
       };
     }
 
     acc[code].salesCount += 1;
     acc[code].revenue += toMoney(order.amount);
+    acc[code].ownerCommissionDue +=
+      Number.isFinite(Number(order.ownerCommissionAmount)) && Number(order.ownerCommissionAmount) > 0
+        ? Number(order.ownerCommissionAmount)
+        : calcOwnerResellCommission(order.amount, code);
     return acc;
   }, {});
 
@@ -1117,16 +1212,24 @@ app.get('/api/admin/metrics', adminGuard, async (_req, res) => {
       return {
         ...item,
         clicks,
+        ownerCommissionDue: Number(item.ownerCommissionDue.toFixed(2)),
         clickToSaleRate: clicks > 0 ? (item.salesCount / clicks) * 100 : 0
       };
     })
     .sort((a, b) => b.revenue - a.revenue);
+
+  const totalOwnerCommissionDue = affiliateSummary.reduce(
+    (sum, item) => sum + Number(item.ownerCommissionDue || 0),
+    0
+  );
 
   res.json({
     ok: true,
     totalRevenue,
     totalOrders,
     averageOrderValue,
+    ownerCommissionRatePercent: OWNER_RESELL_COMMISSION_RATE,
+    totalOwnerCommissionDue: Number(totalOwnerCommissionDue.toFixed(2)),
     topProducts,
     recentOrders: orders.slice(0, 10),
     affiliateSummary,
