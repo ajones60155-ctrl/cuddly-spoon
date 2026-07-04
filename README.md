@@ -194,6 +194,7 @@ https://your-railway-domain/api/paypal/ipn
 
 - API and frontend are served by the same Express process in production.
 - Frontend falls back to same-origin API calls automatically when hosted outside localhost.
+- Mutable API data is stored in `DATA_DIR` (defaults to `server/runtime-data`) and initialized from `server/data` seed files on first boot.
 - Keep `ADMIN_TOKEN` private.
 - Keep `PLATFORM_API_KEY` private.
 - Replace placeholder download URLs in [server/catalog.js](server/catalog.js).

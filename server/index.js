@@ -16,12 +16,14 @@ const PAYPAL_BUSINESS_EMAIL = process.env.PAYPAL_BUSINESS_EMAIL || 'ajones60155@
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'change-me-now';
 const ADMIN_OWNER_NAME = process.env.ADMIN_OWNER_NAME || 'Anthony Jones';
 const PLATFORM_API_KEY = process.env.PLATFORM_API_KEY || 'change-platform-key';
-const ORDERS_PATH = path.resolve('server/data/orders.json');
-const FUNNEL_PATH = path.resolve('server/data/funnel.json');
-const LEADS_PATH = path.resolve('server/data/leads.json');
-const AFFILIATE_CLICKS_PATH = path.resolve('server/data/affiliate_clicks.json');
-const PRICING_PATH = path.resolve('server/data/pricing.json');
-const ENGAGEMENT_PATH = path.resolve('server/data/engagement.json');
+const DATA_DIR = path.resolve(process.env.DATA_DIR || 'server/runtime-data');
+const SEED_DATA_DIR = path.resolve('server/data');
+const ORDERS_PATH = path.join(DATA_DIR, 'orders.json');
+const FUNNEL_PATH = path.join(DATA_DIR, 'funnel.json');
+const LEADS_PATH = path.join(DATA_DIR, 'leads.json');
+const AFFILIATE_CLICKS_PATH = path.join(DATA_DIR, 'affiliate_clicks.json');
+const PRICING_PATH = path.join(DATA_DIR, 'pricing.json');
+const ENGAGEMENT_PATH = path.join(DATA_DIR, 'engagement.json');
 const DIST_PATH = path.resolve('dist');
 
 const DEFAULT_PRICES = {
@@ -39,6 +41,60 @@ const paypalVerifyUrl =
   PAYPAL_MODE === 'sandbox'
     ? 'https://ipnpb.sandbox.paypal.com/cgi-bin/webscr'
     : 'https://ipnpb.paypal.com/cgi-bin/webscr';
+
+const defaultDataFiles = {
+  'orders.json': [],
+  'funnel.json': {
+    visits: 0,
+    checkoutClicks: 0,
+    sales: 0,
+    updatedAt: ''
+  },
+  'leads.json': [],
+  'affiliate_clicks.json': [],
+  'pricing.json': {
+    prices: { ...DEFAULT_PRICES },
+    updatedAt: ''
+  },
+  'engagement.json': {
+    eventCounts: {},
+    productCounts: {},
+    recentEvents: [],
+    updatedAt: ''
+  }
+};
+
+const pathExists = async (targetPath) => {
+  try {
+    await fsPromises.access(targetPath);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const writeJsonFile = async (targetPath, data) => {
+  await fsPromises.writeFile(targetPath, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+};
+
+const ensureRuntimeDataFiles = async () => {
+  await fsPromises.mkdir(DATA_DIR, { recursive: true });
+
+  for (const [fileName, fallbackValue] of Object.entries(defaultDataFiles)) {
+    const runtimePath = path.join(DATA_DIR, fileName);
+    if (await pathExists(runtimePath)) {
+      continue;
+    }
+
+    const seedPath = path.join(SEED_DATA_DIR, fileName);
+    if (await pathExists(seedPath)) {
+      await fsPromises.copyFile(seedPath, runtimePath);
+      continue;
+    }
+
+    await writeJsonFile(runtimePath, fallbackValue);
+  }
+};
 
 app.use(cors());
 app.use(express.json());
@@ -1086,7 +1142,17 @@ if (fs.existsSync(DIST_PATH)) {
   });
 }
 
-app.listen(PORT, () => {
-  console.log(`API listening on http://localhost:${PORT}`);
-  console.log(`PayPal IPN mode: ${PAYPAL_MODE}`);
+const startServer = async () => {
+  await ensureRuntimeDataFiles();
+
+  app.listen(PORT, () => {
+    console.log(`API listening on http://localhost:${PORT}`);
+    console.log(`PayPal IPN mode: ${PAYPAL_MODE}`);
+    console.log(`Runtime data dir: ${DATA_DIR}`);
+  });
+};
+
+startServer().catch((error) => {
+  console.error('Failed to initialize server runtime data files:', error);
+  process.exit(1);
 });

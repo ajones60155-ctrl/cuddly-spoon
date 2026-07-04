@@ -4,6 +4,9 @@ logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# API runtime data (generated at runtime from seed files)
+/server/runtime-data/
 lerna-debug.log*
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
