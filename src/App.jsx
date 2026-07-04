@@ -335,6 +335,63 @@ const NICHE_VISUALS = {
   Audio: { emoji: '🎧', angle: 'Immersive Sound Preview Creative' }
 };
 
+const NICHE_LIVE_AD_DETAILS = {
+  Fitness: {
+    buyerType: 'Health-focused buyers who want practical day-to-day structure',
+    promise: 'Simple fitness and nutrition guidance built for consistent progress.',
+    proofPoint: 'Uses structured routines and daily tracking language that improves clarity.',
+    includes: ['Clear routine structure', 'Daily checklist style execution', 'Beginner-friendly flow']
+  },
+  Marketing: {
+    buyerType: 'Creators and small brands trying to grow attention quickly',
+    promise: 'Faster content ideation and more consistent publishing output.',
+    proofPoint: 'Copy focuses on speed, practical outcomes, and audience engagement.',
+    includes: ['Hook-first messaging', 'Short-form platform framing', 'Conversion-focused CTA']
+  },
+  Business: {
+    buyerType: 'Founders and side-hustlers building repeatable offer systems',
+    promise: 'Easier execution with templates designed for daily visibility.',
+    proofPoint: 'Highlights time savings, revenue clarity, and practical implementation.',
+    includes: ['Offer clarity', 'Daily publishing support', 'Revenue-oriented positioning']
+  },
+  Productivity: {
+    buyerType: 'Professionals and students who want better planning discipline',
+    promise: 'Less overwhelm through practical workflows that are easy to maintain.',
+    proofPoint: 'Emphasizes simple setup, daily consistency, and measurable outputs.',
+    includes: ['Focus framework', 'Habit-support language', 'Step-by-step structure']
+  },
+  Career: {
+    buyerType: 'Job seekers and professionals improving interview confidence',
+    promise: 'Clear communication and stronger positioning in applications.',
+    proofPoint: 'Uses confidence-first copy with immediate practical use cases.',
+    includes: ['Interview-ready prompts', 'Professional positioning', 'Actionable templates']
+  },
+  Finance: {
+    buyerType: 'Budget-conscious buyers who need better cashflow control',
+    promise: 'Simple money systems that support daily financial clarity.',
+    proofPoint: 'Trust-forward copy avoids hype and focuses on practical planning.',
+    includes: ['Budget structure', 'Debt visibility', 'Weekly control habits']
+  },
+  Design: {
+    buyerType: 'Content creators needing visuals that earn more clicks',
+    promise: 'Higher visual impact without spending hours designing from scratch.',
+    proofPoint: 'Creative framing focuses on CTR improvement and publish speed.',
+    includes: ['Scroll-stopping style', 'Creator-ready assets', 'Quick launch format']
+  },
+  Audio: {
+    buyerType: 'Podcasters and editors who need polished sound fast',
+    promise: 'Improved production feel with reusable ready-made audio assets.',
+    proofPoint: 'Messaging reinforces quality, consistency, and immediate usability.',
+    includes: ['Ready-to-use audio pieces', 'Cleaner brand sound', 'Workflow speed gains']
+  },
+  General: {
+    buyerType: 'Digital buyers searching for practical results quickly',
+    promise: 'Actionable assets with direct utility and fast implementation.',
+    proofPoint: 'Benefit-first copy with straightforward value framing.',
+    includes: ['Practical outcomes', 'Simple onboarding', 'Immediate use']
+  }
+};
+
 const GLOBAL_MARKETS = {
   US: { label: 'United States', currency: 'USD', multiplier: 1, language: 'English' },
   GB: { label: 'United Kingdom', currency: 'GBP', multiplier: 0.79, language: 'English' },
@@ -521,6 +578,14 @@ const buildAdHeadline = (item, variant, livePrice) => {
   }
 
   return `Transform faster with ${item.name}. Get a simple proven path and start now for only ${fmtMoney(livePrice)}.`;
+};
+
+const getNicheLiveAdDetails = (item) => {
+  const details = NICHE_LIVE_AD_DETAILS[item.niche] || NICHE_LIVE_AD_DETAILS.General;
+  return {
+    ...details,
+    includes: Array.isArray(details.includes) ? details.includes.slice(0, 3) : []
+  };
 };
 
 const createPayPalCheckoutUrl = (item, amount) => {
@@ -2376,14 +2441,89 @@ function App() {
           {adminAuthError ? <p className="error-copy">{adminAuthError}</p> : null}
         </section>
 
+        <section className="hero-panel public-hero" aria-label="Customer storefront hero">
+          <p className="eyebrow">Instant Digital Access</p>
+          <h1>Choose your product and check out in under 60 seconds</h1>
+          <p>
+            Every product below includes a free niche-specific ad preview so customers can clearly see
+            what they are buying before checkout.
+          </p>
+          <div className="trust-strip" aria-label="Customer trust highlights">
+            {TRUST_SIGNALS.map((item) => (
+              <article key={`public-trust-${item.id}`}>
+                <strong>{item.title}</strong>
+                <span>{item.detail}</span>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="proof-panel" aria-label="Customer social proof">
+          {SOCIAL_PROOF.map((item) => (
+            <article key={`public-proof-${item.id}`}>
+              <p>"{item.quote}"</p>
+              <span>{item.author}</span>
+            </article>
+          ))}
+        </section>
+
         <section className="grid-panel" aria-label="Digital products catalog" id="catalog">
           {globalPriorityProducts.map((item) => {
             const livePrice = getDiscountedPrice(item.suggestedPrice);
+            const adBundle = autoAdsByProduct[item.id];
+            const visual = NICHE_VISUALS[item.niche] || { emoji: '⭐', angle: 'High-conversion digital offer' };
+            const strategy = getAiAudienceStrategy(item);
+            const liveCaptions = Object.entries(adBundle?.primaryCaptions || buildAdCaptions(item)).slice(0, 2);
+            const liveAdDetails = getNicheLiveAdDetails(item);
 
             return (
-              <article key={`public-${item.id}`} className="product-card">
+              <article key={`public-${item.id}`} className="product-card public-product-card">
+                <div className="product-head">
+                  <p>{item.niche}</p>
+                  <span>{item.demand} demand</span>
+                </div>
                 <h2>{item.name}</h2>
                 <p>{item.description}</p>
+                <ul>
+                  <li>Format: {item.format}</li>
+                  <li>Daily use case: {item.dailyNeed}</li>
+                </ul>
+
+                <div className="live-ad-block" aria-label={`${item.name} live ad details`}>
+                  <p className="eyebrow">Live Ad For {item.niche}</p>
+                  <p className="free-preview-note">Free preview for customers. No signup required.</p>
+                  <div className="live-ad-headline-wrap">
+                    <span>{visual.emoji}</span>
+                    <p className="ad-headline">{adBundle?.headlineA || buildAdHeadline(item, 'A', livePrice)}</p>
+                  </div>
+                  <p className="small-copy">Creative angle: {adBundle?.visualBrief || visual.angle}</p>
+                  <p className="small-copy">Built for: {strategy.audience}</p>
+                  <div className="live-ad-insight-grid">
+                    <p><strong>Best for:</strong> {liveAdDetails.buyerType}</p>
+                    <p><strong>Promise:</strong> {liveAdDetails.promise}</p>
+                    <p><strong>Why it converts:</strong> {liveAdDetails.proofPoint}</p>
+                  </div>
+                  <ul className="live-ad-include-list">
+                    {liveAdDetails.includes.map((feature) => (
+                      <li key={`include-${item.id}-${feature}`}>{feature}</li>
+                    ))}
+                  </ul>
+                  <ul className="ad-caption-list">
+                    {liveCaptions.map(([channel, caption]) => (
+                      <li key={`live-ad-${item.id}-${channel}`}>
+                        <strong>{channel}:</strong> {caption}
+                      </li>
+                    ))}
+                  </ul>
+                  <details className="free-preview-details">
+                    <summary>See full free product preview</summary>
+                    <p>
+                      You are viewing the same product positioning customers use before checkout.
+                      This preview is free and helps confirm fit before purchase.
+                    </p>
+                  </details>
+                </div>
+
                 <div className="price-band">
                   <strong>{fmtMoney(livePrice)}</strong>
                   <small>Instant access</small>
@@ -2399,39 +2539,6 @@ function App() {
               </article>
             );
           })}
-        </section>
-
-        <section className="scale-panel" aria-label="Product advertisements">
-          <h2>Product Ads</h2>
-          <div className="bundle-grid">
-            {globalPriorityProducts.map((item) => {
-              const adBundle = autoAdsByProduct[item.id];
-              const livePrice = getDiscountedPrice(item.suggestedPrice);
-              const captions = adBundle?.primaryCaptions || buildAdCaptions(item);
-
-              return (
-                <article key={`public-ad-${item.id}`}>
-                  <h3>{item.name}</h3>
-                  <p className="ad-headline">{adBundle?.headlineA || buildAdHeadline(item, 'A', livePrice)}</p>
-                  <ul className="ad-caption-list">
-                    {Object.entries(captions).map(([channel, caption]) => (
-                      <li key={`public-${item.id}-${channel}`}>
-                        <strong>{channel}:</strong> {caption}
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href={createPayPalCheckoutUrl(item, livePrice)}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={() => trackFunnelEvent('checkout_click')}
-                  >
-                    Buy Now
-                  </a>
-                </article>
-              );
-            })}
-          </div>
         </section>
       </main>
     );
@@ -2914,9 +3021,9 @@ function App() {
       </section>
 
       <section className="scale-panel" aria-label="Effective product advertisements">
-        <h2>Effective Advertisement For Every Product</h2>
+        <h2>Admin Product Ads Studio</h2>
         <p className="small-copy">
-          Use these ad hooks across your socials so people see every product and move directly to checkout.
+          Admin-only ad workspace. Manage campaign copy here while customer purchase pages only show per-product live ad details.
         </p>
         <div className="ad-automation-status">
           <p className="eyebrow">Automated Ad Engine</p>
