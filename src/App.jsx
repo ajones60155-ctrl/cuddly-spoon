@@ -156,6 +156,42 @@ const SOCIAL_PROOF = [
   }
 ];
 
+const TRUST_SIGNALS = [
+  {
+    id: 'trust-1',
+    title: 'Instant digital delivery',
+    detail: 'Buyers get direct access immediately after checkout.'
+  },
+  {
+    id: 'trust-2',
+    title: 'Secure PayPal checkout',
+    detail: 'Payments route through trusted PayPal links with fast confirmation.'
+  },
+  {
+    id: 'trust-3',
+    title: 'Resell-ready catalog',
+    detail: 'Products are positioned for rebrand, resale, and fast market launch.'
+  }
+];
+
+const QUICK_START_STEPS = [
+  {
+    id: 'step-1',
+    title: 'Choose a proven product',
+    detail: 'Start with a digital offer that already matches active demand.'
+  },
+  {
+    id: 'step-2',
+    title: 'Share the checkout link',
+    detail: 'Post it on social, landing pages, or anywhere your buyers already are.'
+  },
+  {
+    id: 'step-3',
+    title: 'Convert and capture leads',
+    detail: 'Track buyer actions, collect emails, and build repeat sales momentum.'
+  }
+];
+
 const FAQS = [
   {
     id: 'faq-1',
@@ -1211,8 +1247,27 @@ function App() {
     }
   };
 
+  const trackAnalyticsEvent = async (eventType, details = {}) => {
+    try {
+      await fetch(`${API_BASE_URL}/api/analytics/event`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          eventType,
+          page: typeof window !== 'undefined' ? window.location.pathname : '/',
+          ...details
+        })
+      });
+    } catch {
+      // Ignore non-critical analytics tracking failures.
+    }
+  };
+
   useEffect(() => {
     trackFunnelEvent('visit');
+    trackAnalyticsEvent('page_view', { context: 'homepage' });
   }, []);
 
   useEffect(() => {
@@ -2168,6 +2223,11 @@ function App() {
       // Lead capture is still considered successful for UX, even if API call fails.
     });
 
+    trackAnalyticsEvent('lead_capture', {
+      label: 'daily-seller-starter-kit',
+      context: 'lead-panel'
+    });
+
     setLeadStatus('Success! Lead captured. Send your free starter kit to this email from your email tool.');
     setLeadEmail('');
   };
@@ -2319,7 +2379,12 @@ function App() {
         <p>
           All products are live and purchasable now. {activeDiscountPercent > 0 ? `${activeDiscountPercent}% off is active.` : 'Use a coupon for extra savings.'}
         </p>
-        <a href="#catalog">Shop All Products</a>
+        <a
+          href="#catalog"
+          onClick={() => trackAnalyticsEvent('hero_navigation', { label: 'shop-all-products', context: 'sale-strip' })}
+        >
+          Shop All Products
+        </a>
       </section>
 
       <section className="hero-panel">
@@ -2329,13 +2394,33 @@ function App() {
           Curate daily-demand digital products, price them smartly, and turn clicks into PayPal sales with
           instant checkout links.
         </p>
+        <div className="trust-strip" aria-label="Store trust signals">
+          {TRUST_SIGNALS.map((item) => (
+            <article key={item.id}>
+              <strong>{item.title}</strong>
+              <span>{item.detail}</span>
+            </article>
+          ))}
+        </div>
         <div className="hero-cta-row">
-          <a href="#catalog">Start Selling Now</a>
+          <a
+            href="#catalog"
+            onClick={() => trackAnalyticsEvent('hero_navigation', { label: 'start-selling-now', context: 'hero-primary' })}
+          >
+            Start Selling Now
+          </a>
           <a
             href={createPayPalCheckoutUrl(featuredProduct, getDiscountedPrice(featuredProduct.suggestedPrice))}
             target="_blank"
             rel="noreferrer"
-            onClick={() => trackFunnelEvent('checkout_click')}
+            onClick={() => {
+              trackFunnelEvent('checkout_click');
+              trackAnalyticsEvent('hero_checkout_click', {
+                productId: featuredProduct.id,
+                label: featuredProduct.name,
+                context: 'hero-secondary'
+              });
+            }}
           >
             Buy Featured Product ({fmtMoney(getDiscountedPrice(featuredProduct.suggestedPrice))})
           </a>
@@ -2346,7 +2431,18 @@ function App() {
             onChange={(event) => setCouponInput(event.target.value.toUpperCase())}
             placeholder="Enter coupon code"
           />
-          <button type="button" onClick={applyCoupon}>Apply Coupon</button>
+          <button
+            type="button"
+            onClick={() => {
+              applyCoupon();
+              trackAnalyticsEvent('coupon_apply', {
+                label: couponInput.trim().toUpperCase(),
+                context: 'hero-coupon'
+              });
+            }}
+          >
+            Apply Coupon
+          </button>
           {couponStatus ? <p className="small-copy">{couponStatus}</p> : null}
         </div>
         <p className="urgency-chip">
@@ -2381,10 +2477,32 @@ function App() {
             href={createPayPalCheckoutUrl(carouselProduct, getDiscountedPrice(carouselProduct.suggestedPrice))}
             target="_blank"
             rel="noreferrer"
-            onClick={() => trackFunnelEvent('checkout_click')}
+            onClick={() => {
+              trackFunnelEvent('checkout_click');
+              trackAnalyticsEvent('featured_product_click', {
+                productId: carouselProduct.id,
+                label: carouselProduct.name,
+                context: 'featured-carousel'
+              });
+            }}
           >
             Get It Now ({fmtMoney(getDiscountedPrice(carouselProduct.suggestedPrice))})
           </a>
+        </div>
+      </section>
+
+      <section className="quick-start-panel" aria-label="Quick start guide">
+        <div>
+          <p className="eyebrow">How It Works</p>
+          <h2>Turn store visitors into buyers with a simpler path to checkout</h2>
+        </div>
+        <div className="quick-start-grid">
+          {QUICK_START_STEPS.map((item) => (
+            <article key={item.id}>
+              <strong>{item.title}</strong>
+              <p>{item.detail}</p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -2423,7 +2541,16 @@ function App() {
           aria-label="Search products"
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            const nextQuery = event.target.value;
+            setQuery(nextQuery);
+            if (nextQuery.trim().length >= 3) {
+              trackAnalyticsEvent('catalog_search', {
+                label: nextQuery.trim().toLowerCase(),
+                context: 'catalog-search'
+              });
+            }
+          }}
           placeholder="Search by keyword..."
         />
 
@@ -2432,7 +2559,13 @@ function App() {
             <button
               key={nicheValue}
               className={nicheValue === niche ? 'pill active' : 'pill'}
-              onClick={() => setNiche(nicheValue)}
+              onClick={() => {
+                setNiche(nicheValue);
+                trackAnalyticsEvent('catalog_filter', {
+                  label: nicheValue,
+                  context: 'niche-filter'
+                });
+              }}
               type="button"
             >
               {nicheValue}
@@ -2487,6 +2620,11 @@ function App() {
                   onClick={() => {
                     trackFunnelEvent('checkout_click');
                     trackTestMetric(item.id, 'click');
+                    trackAnalyticsEvent('global_offer_click', {
+                      productId: item.id,
+                      label: item.name,
+                      context: activeMarket.label
+                    });
                   }}
                 >
                   Launch Global Offer
@@ -2618,14 +2756,31 @@ function App() {
                 <a href={item.source} target="_blank" rel="noreferrer">
                   Source
                 </a>
-                <button type="button" onClick={() => setOpenProduct(item)}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenProduct(item);
+                    trackAnalyticsEvent('quick_view_open', {
+                      productId: item.id,
+                      label: item.name,
+                      context: 'catalog-card'
+                    });
+                  }}
+                >
                   Quick View
                 </button>
                 <a
                   href={createPayPalCheckoutUrl(item, livePrice)}
                   target="_blank"
                   rel="noreferrer"
-                  onClick={() => trackFunnelEvent('checkout_click')}
+                  onClick={() => {
+                    trackFunnelEvent('checkout_click');
+                    trackAnalyticsEvent('product_checkout_click', {
+                      productId: item.id,
+                      label: item.name,
+                      context: 'catalog-card'
+                    });
+                  }}
                 >
                   Buy Instant Access
                 </a>
@@ -2717,7 +2872,14 @@ function App() {
                 href={createPayPalCheckoutUrl(item, livePrice)}
                 target="_blank"
                 rel="noreferrer"
-                onClick={() => trackFunnelEvent('checkout_click')}
+                onClick={() => {
+                  trackFunnelEvent('checkout_click');
+                  trackAnalyticsEvent('ad_checkout_click', {
+                    productId: item.id,
+                    label: item.name,
+                    context: `ad-variant-${adVariant.toLowerCase()}`
+                  });
+                }}
               >
                 {adBundle?.primaryCTA || 'Promote and Buy Now'}
               </a>

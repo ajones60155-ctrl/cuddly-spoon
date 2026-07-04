@@ -21,6 +21,7 @@ const FUNNEL_PATH = path.resolve('server/data/funnel.json');
 const LEADS_PATH = path.resolve('server/data/leads.json');
 const AFFILIATE_CLICKS_PATH = path.resolve('server/data/affiliate_clicks.json');
 const PRICING_PATH = path.resolve('server/data/pricing.json');
+const ENGAGEMENT_PATH = path.resolve('server/data/engagement.json');
 const DIST_PATH = path.resolve('dist');
 
 const DEFAULT_PRICES = {
@@ -132,6 +133,31 @@ const readPricing = async () => {
 
 const writePricing = async (pricing) => {
   await fsPromises.writeFile(PRICING_PATH, `${JSON.stringify(pricing, null, 2)}\n`, 'utf8');
+};
+
+const readEngagement = async () => {
+  try {
+    const raw = await fsPromises.readFile(ENGAGEMENT_PATH, 'utf8');
+    const parsed = JSON.parse(raw);
+
+    return {
+      eventCounts: parsed?.eventCounts && typeof parsed.eventCounts === 'object' ? parsed.eventCounts : {},
+      productCounts: parsed?.productCounts && typeof parsed.productCounts === 'object' ? parsed.productCounts : {},
+      recentEvents: Array.isArray(parsed?.recentEvents) ? parsed.recentEvents : [],
+      updatedAt: parsed?.updatedAt || ''
+    };
+  } catch {
+    return {
+      eventCounts: {},
+      productCounts: {},
+      recentEvents: [],
+      updatedAt: ''
+    };
+  }
+};
+
+const writeEngagement = async (engagement) => {
+  await fsPromises.writeFile(ENGAGEMENT_PATH, `${JSON.stringify(engagement, null, 2)}\n`, 'utf8');
 };
 
 const getDownloadUrl = (itemNumber) => {
@@ -419,6 +445,40 @@ app.post('/api/funnel/event', async (req, res) => {
   await writeFunnel(funnel);
 
   res.json({ ok: true, funnel });
+});
+
+app.post('/api/analytics/event', async (req, res) => {
+  const { eventType = '', productId = '', label = '', page = '/', context = '' } = req.body || {};
+  const normalizedEventType = String(eventType).trim().toLowerCase();
+
+  if (!normalizedEventType) {
+    res.status(400).json({ ok: false, error: 'eventType is required' });
+    return;
+  }
+
+  const engagement = await readEngagement();
+  engagement.eventCounts[normalizedEventType] = (engagement.eventCounts[normalizedEventType] || 0) + 1;
+
+  const normalizedProductId = String(productId).trim();
+  if (normalizedProductId) {
+    engagement.productCounts[normalizedProductId] = (engagement.productCounts[normalizedProductId] || 0) + 1;
+  }
+
+  engagement.recentEvents = [
+    {
+      eventType: normalizedEventType,
+      productId: normalizedProductId,
+      label: String(label).trim(),
+      page: String(page).trim() || '/',
+      context: String(context).trim(),
+      createdAt: new Date().toISOString()
+    },
+    ...engagement.recentEvents
+  ].slice(0, 100);
+  engagement.updatedAt = new Date().toISOString();
+
+  await writeEngagement(engagement);
+  res.json({ ok: true });
 });
 
 app.post('/api/leads', async (req, res) => {
@@ -782,6 +842,24 @@ app.get('/api/admin/affiliate-clicks', adminGuard, async (_req, res) => {
     totalClicks: clicks.length,
     summary: Object.values(byCode).sort((a, b) => b.clicks - a.clicks),
     recentClicks: clicks.slice(0, 25)
+  });
+});
+
+app.get('/api/admin/engagement', adminGuard, async (_req, res) => {
+  const engagement = await readEngagement();
+  const topEvents = Object.entries(engagement.eventCounts)
+    .map(([eventType, count]) => ({ eventType, count }))
+    .sort((a, b) => b.count - a.count);
+  const topProducts = Object.entries(engagement.productCounts)
+    .map(([productId, count]) => ({ productId, count }))
+    .sort((a, b) => b.count - a.count);
+
+  res.json({
+    ok: true,
+    updatedAt: engagement.updatedAt,
+    topEvents,
+    topProducts,
+    recentEvents: engagement.recentEvents.slice(0, 25)
   });
 });
 
